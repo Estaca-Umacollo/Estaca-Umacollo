@@ -9,6 +9,7 @@ const APP = (() => {
   const PAGES = [
     ['entrevistas', 'index.html', '📋', 'Entrevistas'],
     ['fichas',      'fichas.html', '🪪', 'Fichas misioneras'],
+    ['misioneros',  'misioneros.html', '✈️', 'Misioneros'],
   ];
   const hoy = () => new Date().toLocaleDateString('en-CA');
 
@@ -17,7 +18,7 @@ const APP = (() => {
     const a = document.createElement('aside');
     a.id = 'side';
     a.innerHTML = `
-      <div class="sb-brand"><b>Estaca Umacollo</b><small>Panel de gestión</small></div>
+      <div class="sb-brand"><img src="logo-u.png" alt="" class="logo-u"><div><b>Estaca Umacollo</b><small>Panel de gestión</small></div></div>
       <a id="notif" class="notif" href="index.html#revisar" hidden></a>
       <nav>${PAGES.map(p => `<a href="${p[1]}" class="${p[0] === active ? 'on' : ''}">
         <span>${p[2]}</span><em>${p[3]}</em><i class="bdg" id="bdg-${p[0]}" hidden></i></a>`).join('')}</nav>
@@ -29,6 +30,7 @@ const APP = (() => {
 
   // Avisos: entrevistas pasadas sin marcar como realizadas, y pendientes de hoy.
   async function notificar() {
+    avisarMisioneros();
     try {
       const h = hoy();
       const [p, t] = await Promise.all([
@@ -43,6 +45,17 @@ const APP = (() => {
       el.hidden = false;
       const b = document.getElementById('bdg-entrevistas');
       b.textContent = np + nt; b.hidden = false;
+    } catch (e) { /* los avisos nunca deben romper la página */ }
+  }
+
+  // Insignia en "Misioneros": en el campo sin fecha de fin, o que terminan en 30 días o menos.
+  async function avisarMisioneros() {
+    try {
+      const h = hoy(), l = new Date(Date.now() + 30 * 864e5).toLocaleDateString('en-CA');
+      const { count } = await sb.from('misioneros').select('id', { count: 'exact', head: true })
+        .lte('fecha_inicio', h).or(`fecha_fin.is.null,and(fecha_fin.gte.${h},fecha_fin.lte.${l})`);
+      const b = document.getElementById('bdg-misioneros');
+      if (count) { b.textContent = count; b.hidden = false; }
     } catch (e) { /* los avisos nunca deben romper la página */ }
   }
 

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misioneros — Estaca Umacollo</title>
+<link rel="stylesheet" href="app.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:14px system-ui,sans-serif;min-height:100vh}
+[hidden]{display:none!important}
+header{background:var(--s1);border-bottom:1px solid var(--bd);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+header b{font-size:14px}header small{display:block;color:var(--mu);font-size:10px;letter-spacing:1px;text-transform:uppercase}
+main{max-width:900px;margin:0 auto;padding:16px 12px 80px}
+button,input,select{font:inherit;color:var(--tx);background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;color-scheme:dark}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ac)}
+.pri{background:var(--ac);color:#0b0f14;border-color:var(--ac)}.dan{color:var(--rd)}
+
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tab{flex:1;text-align:left;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tab b{font:700 20px monospace}
+.tab.on{background:#0f2248;border-color:var(--ac);color:var(--ac)}
+.tab.alerta b{color:var(--wa)}
+
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.filters>*{flex:1 1 140px}
+
+.card{background:var(--s1);border:1px solid var(--bd);border-left-width:4px;border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
+.card.rojo{border-left-color:var(--rd)}.card.ambar{border-left-color:var(--wa)}.card.verde{border-left-color:var(--gr)}
+.card .i{flex:1;min-width:0}.card .n{font-weight:600;margin-bottom:3px}
+.card .m{font-size:11px;color:var(--mu);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag{background:var(--s2);border:1px solid var(--bd);border-radius:99px;padding:1px 8px;font-size:10px}
+.tag.rojo{color:var(--rd);border-color:var(--rd)}.tag.ambar{color:var(--wa);border-color:var(--wa)}.tag.verde{color:var(--gr);border-color:var(--gr)}
+.vacio{color:var(--mu);text-align:center;padding:30px}
+
+.box{max-width:320px;margin:15vh auto;display:grid;gap:10px;padding:16px}
+.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px;z-index:40}
+.modal form{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:16px;width:100%;max-width:480px;max-height:92vh;overflow:auto;display:grid;gap:8px}
+.modal label{display:grid;gap:3px;font-size:10px;color:var(--mu);text-transform:uppercase}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acts{display:flex;gap:8px;justify-content:flex-end}
+#toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--s1);border:1px solid var(--bd);padding:8px 16px;border-radius:99px;z-index:50}
+@media(min-width:721px){#toast{bottom:20px}}
+</style>
+</head>
+<body>
+
+<div id="app" hidden>
+  <header>
+    <div style="display:flex;align-items:center"><img src="logo-u.png" alt="" class="hdr-logo"><div><b>Estaca Umacollo</b><small>Misioneros</small></div></div>
+    <div class="acts"><button class="pri" id="bNuevo">＋ Nuevo</button></div>
+  </header>
+  <main>
+    <div class="tabs">
+      <button class="tab on" data-t="saliendo"><span>Saliendo</span><b id="nSaliendo">0</b></button>
+      <button class="tab" data-t="campo"><span>En el campo</span><b id="nCampo">0</b></button>
+      <button class="tab" data-t="fin"><span>Terminaron</span><b id="nFin">0</b></button>
+    </div>
+    <div class="filters">
+      <select id="fUnidad"><option value="">Todos los barrios</option></select>
+      <input id="fBuscar" type="search" placeholder="Buscar nombre o misión...">
+    </div>
+    <div id="lista"></div>
+  </main>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <form id="form">
+    <input type="hidden" id="mId">
+    <b id="mTitulo"></b>
+    <label>Nombre completo<input id="mNombre" required placeholder="Apellidos, Nombres"></label>
+    <div class="row">
+      <label>Tipo<select id="mTipo"></select></label>
+      <label>Barrio<select id="mUnidad"></select></label>
+    </div>
+    <label>Misión<input id="mMision" placeholder="Perú Arequipa Mission"></label>
+    <label>Estado<input id="mEstado" list="dlEstado" placeholder="Llamamiento aceptado"><datalist id="dlEstado"></datalist></label>
+    <div class="row">
+      <label>Asignación realizada<input id="mAsig" type="date"></label>
+      <label>Inicio de misión<input id="mInicio" type="date"></label>
+    </div>
+    <label>Fin esperado<input id="mFin" type="date"></label>
+    <div class="acts">
+      <button type="button" class="dan" id="mDel" style="margin-right:auto">🗑 Eliminar</button>
+      <button type="button" id="mCancel">Cancelar</button>
+      <button class="pri">Guardar</button>
+    </div>
+  </form>
+</div>
+<div id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
+<script src="app.js"></script>
+<script>
+const BARRIOS = ['Union','Arces','Primavera','Pachacutec','Libertad','Alto Libertad','Carmen Alto','Umacollo','Otro'];
+const TIPOS   = ['Élder','Hermana'];
+const AVISO_DIAS = 30;   // "termina pronto" = faltan este número de días o menos
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ddmm = s => s ? s.split('-').reverse().join('/') : '';
+const opts = (arr, first) => (first ? `<option value="">${first}</option>` : '') + arr.map(x => `<option>${x}</option>`).join('');
+// Días entre hoy y una fecha yyyy-mm-dd (mediodía para evitar saltos por horario de verano)
+const dias = s => Math.round((new Date(s + 'T12:00') - new Date(APP.hoy() + 'T12:00')) / 864e5);
+
+const sb = APP.sb;
+let data = [], tab = 'saliendo', toastT;
+function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2500); }
+
+// Una sola tabla: la pestaña se calcula con las fechas, nada se copia ni se mueve.
+function grupo(m) {
+  const h = APP.hoy();
+  if (!m.fecha_inicio || m.fecha_inicio > h) return 'saliendo';
+  if (m.fecha_fin && m.fecha_fin < h) return 'fin';
+  return 'campo';
+}
+
+// ── Sesión ──
+sb.auth.getSession().then(({ data: { session } }) => session ? entrar() : location.href = 'index.html');
+
+async function entrar() {
+  $('app').hidden = false;
+  APP.mount('misioneros');
+  $('mTipo').innerHTML = opts(TIPOS, '—'); $('mUnidad').innerHTML = opts(BARRIOS, 'Seleccionar');
+  $('fUnidad').innerHTML += opts(BARRIOS);
+  await cargar();
+  sb.channel('misioneros').on('postgres_changes', { event: '*', schema: 'public', table: 'misioneros' }, cargar).subscribe();
+}
+
+async function cargar() {
+  const { data: rows, error } = await sb.from('misioneros').select('*');
+  if (error) return toast('Error al cargar: ' + error.message);
+  data = rows;
+  $('dlEstado').innerHTML = [...new Set(rows.map(r => r.estado).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('');
+  render();
+}
+
+// ── Lista ──
+function etiquetaFin(m) {
+  if (!m.fecha_fin) return { txt: '⚠ Falta fecha de fin', cls: 'rojo' };
+  const d = dias(m.fecha_fin);
+  if (d < 0) return { txt: 'Terminó ' + ddmm(m.fecha_fin), cls: 'verde' };
+  if (d === 0) return { txt: 'Termina hoy', cls: 'verde' };
+  if (d <= AVISO_DIAS) return { txt: `Termina en ${d} día${d > 1 ? 's' : ''} · ${ddmm(m.fecha_fin)}`, cls: 'ambar' };
+  return { txt: 'Fin ' + ddmm(m.fecha_fin), cls: '' };
+}
+
+function render() {
+  const u = $('fUnidad').value, q = $('fBuscar').value.toLowerCase();
+  const filtrado = data.filter(m => (!u || m.unidad === u) && (!q || (m.nombre + ' ' + (m.mision || '')).toLowerCase().includes(q)));
+  const por = { saliendo: [], campo: [], fin: [] };
+  filtrado.forEach(m => por[grupo(m)].push(m));
+
+  const fecha = (m, c) => m[c] || '9999-12-31';
+  por.saliendo.sort((a, b) => fecha(a, 'fecha_inicio').localeCompare(fecha(b, 'fecha_inicio')));
+  por.campo.sort((a, b) => fecha(a, 'fecha_fin').localeCompare(fecha(b, 'fecha_fin')));
+  por.fin.sort((a, b) => b.fecha_fin.localeCompare(a.fecha_fin));
+
+  $('nSaliendo').textContent = por.saliendo.length; $('nCampo').textContent = por.campo.length; $('nFin').textContent = por.fin.length;
+  document.querySelector('[data-t="campo"]').classList.toggle('alerta', por.campo.some(m => etiquetaFin(m).cls === 'rojo' || etiquetaFin(m).cls === 'ambar'));
+
+  $('lista').innerHTML = por[tab].map(m => {
+    let aviso = '', borde = '';
+    if (tab === 'saliendo') {
+      const d = m.fecha_inicio ? dias(m.fecha_inicio) : null;
+      aviso = m.fecha_inicio ? `<span class="tag ${d <= 30 ? 'ambar' : ''}">Inicia ${ddmm(m.fecha_inicio)}${d <= 30 ? ' · en ' + d + ' d' : ''}</span>` : '<span class="tag rojo">⚠ Falta fecha de inicio</span>';
+      borde = d !== null && d <= 30 ? 'ambar' : '';
+    } else {
+      const f = etiquetaFin(m); aviso = `<span class="tag ${f.cls}">${f.txt}</span>`; borde = f.cls;
+    }
+    return `
+    <div class="card ${borde}">
+      <div class="i">
+        <div class="n">${esc(m.nombre)}</div>
+        <div class="m"><span class="tag">${esc(m.unidad || 'Sin barrio')}</span>${m.tipo ? `<span class="tag">${esc(m.tipo)}</span>` : ''}<span>${esc(m.mision)}</span></div>
+        <div class="m">${aviso}${tab !== 'saliendo' && m.fecha_inicio ? `<span>Inicio ${ddmm(m.fecha_inicio)}</span>` : ''}${tab === 'saliendo' && m.estado ? `<span class="tag">${esc(m.estado)}</span>` : ''}${tab === 'saliendo' && m.fecha_asignacion ? `<span>Asignado ${ddmm(m.fecha_asignacion)}</span>` : ''}</div>
+      </div>
+      <button data-id="${m.id}" aria-label="Editar">✏️</button>
+    </div>`;
+  }).join('') || '<p class="vacio">No hay misioneros aquí</p>';
+}
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  tab = b.dataset.t;
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
+  render();
+});
+$('fUnidad').onchange = render; $('fBuscar').oninput = render;
+$('lista').onclick = ev => { const b = ev.target.closest('button[data-id]'); if (b) abrir(data.find(x => x.id === b.dataset.id)); };
+
+// ── Modal (nuevo / editar): se abre encima de la lista, sin subir ni bajar ──
+function abrir(m) {
+  $('mTitulo').textContent = m ? '✏️ Editar misionero' : '➕ Nuevo misionero';
+  $('mId').value = m?.id || ''; $('mNombre').value = m?.nombre || ''; $('mTipo').value = m?.tipo || '';
+  $('mUnidad').value = m?.unidad || ''; $('mMision').value = m?.mision || ''; $('mEstado').value = m?.estado || '';
+  $('mAsig').value = m?.fecha_asignacion || ''; $('mInicio').value = m?.fecha_inicio || ''; $('mFin').value = m?.fecha_fin || '';
+  $('mDel').hidden = !m; $('modal').hidden = false;
+}
+const cerrar = () => $('modal').hidden = true;
+$('bNuevo').onclick = () => abrir(null);
+$('mCancel').onclick = cerrar;
+$('modal').onclick = ev => { if (ev.target === $('modal')) cerrar(); };
+
+$('form').onsubmit = async ev => {
+  ev.preventDefault();
+  const v = id => $(id).value.trim() || null;
+  const fila = { nombre: v('mNombre'), tipo: v('mTipo'), unidad: v('mUnidad'), mision: v('mMision'), estado: v('mEstado'),
+                 fecha_asignacion: v('mAsig'), fecha_inicio: v('mInicio'), fecha_fin: v('mFin') };
+  if (fila.fecha_inicio && fila.fecha_fin && fila.fecha_fin < fila.fecha_inicio) return toast('⚠ El fin es anterior al inicio');
+  const id = $('mId').value;
+  const { error } = id ? await sb.from('misioneros').update(fila).eq('id', id) : await sb.from('misioneros').insert(fila);
+  if (error) return toast(error.code === '23505' ? '⚠ Ya existe ese misionero con esa misión' : 'Error: ' + error.message);
+  cerrar(); toast('✓ Guardado'); cargar();
+};
+
+$('mDel').onclick = async () => {
+  const m = data.find(x => x.id === $('mId').value);
+  if (!m || !confirm(`¿Eliminar a ${m.nombre}?`)) return;
+  const { error } = await sb.from('misioneros').delete().eq('id', m.id);
+  if (error) return toast('Error: ' + error.message);
+  cerrar(); toast('🗑 Eliminado'); cargar();
+};
+</script>
+</body>
+</html>
