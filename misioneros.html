@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Misioneros — Estaca Umacollo</title>
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=3">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--tx);font:14px system-ui,sans-serif;min-height:100vh}
@@ -45,7 +45,7 @@ button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ac)}
 
 <div id="app" hidden>
   <header>
-    <div style="display:flex;align-items:center"><img src="logo-u.png" alt="" class="hdr-logo"><div><b>Estaca Umacollo</b><small>Misioneros</small></div></div>
+    <div style="display:flex;align-items:center"><img src="logo-u.png" alt="" class="hdr-logo" style="height:24px;width:auto"><b>Misioneros</b></div>
     <div class="acts"><button class="pri" id="bNuevo">＋ Nuevo</button></div>
   </header>
   <main>
@@ -88,7 +88,7 @@ button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ac)}
 <div id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=3"></script>
 <script>
 const BARRIOS = ['Union','Arces','Primavera','Pachacutec','Libertad','Alto Libertad','Carmen Alto','Umacollo','Otro'];
 const TIPOS   = ['Élder','Hermana'];

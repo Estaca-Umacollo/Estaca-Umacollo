@@ -18,7 +18,7 @@ const APP = (() => {
     const a = document.createElement('aside');
     a.id = 'side';
     a.innerHTML = `
-      <div class="sb-brand"><img src="logo-u.png" alt="" class="logo-u"><div><b>Estaca Umacollo</b><small>Panel de gestión</small></div></div>
+      <div class="sb-brand"><img src="logo-u.png" alt="" class="logo-u" style="height:30px;width:auto"><div><b>Estaca Umacollo</b><small>Panel de gestión</small></div></div>
       <a id="notif" class="notif" href="index.html#revisar" hidden></a>
       <nav>${PAGES.map(p => `<a href="${p[1]}" class="${p[0] === active ? 'on' : ''}">
         <span>${p[2]}</span><em>${p[3]}</em><i class="bdg" id="bdg-${p[0]}" hidden></i></a>`).join('')}</nav>

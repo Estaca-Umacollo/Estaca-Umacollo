@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Entrevistas — Estaca Umacollo</title>
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=3">
 <style>
 :root{--bg:#0b0f14;--s1:#111720;--s2:#181f2b;--bd:#252e3d;--tx:#e2eaf5;--mu:#6b7a94;--ac:#4f8ef7;--gr:#34c06a;--wa:#e8a020;--rd:#e8504a}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -44,7 +44,7 @@ button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ac)}
 
 <div id="app" hidden>
   <header>
-    <div style="display:flex;align-items:center"><img src="logo-u.png" alt="" class="hdr-logo"><div><b>Estaca Umacollo</b><small>Rol de entrevistas</small></div></div>
+    <div style="display:flex;align-items:center"><img src="logo-u.png" alt="" class="hdr-logo" style="height:24px;width:auto"><b>Rol de entrevistas</b></div>
     <div class="acts"><button class="pri" id="bNueva">＋ Nueva</button></div>
   </header>
   <main>
@@ -93,7 +93,7 @@ button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ac)}
 <div id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=3"></script>
 <script>
 const ESTADOS = ['Pendiente','Confirmo','Entrevistado','No asistira'];
 const PDTES   = ['Pdte Mutze','Pdte Ramos','Pdte Rocha'];
