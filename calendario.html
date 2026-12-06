@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centro de reuniones — Estaca Umacollo</title>
+<link rel="stylesheet" href="app.css?v=4">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:14px system-ui,sans-serif;min-height:100vh}
+[hidden]{display:none!important}
+header{background:var(--s1);border-bottom:1px solid var(--bd);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+header b{font-size:14px}
+main{max-width:1100px;margin:0 auto;padding:16px 12px 80px}
+button,input,select{font:inherit;color:var(--tx);background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;color-scheme:dark}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ac)}
+.pri{background:var(--ac);color:#0b0f14;border-color:var(--ac)}.dan{color:var(--rd)}
+.solo{font-size:11px;color:var(--mu);border:1px solid var(--bd);border-radius:99px;padding:3px 10px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.filters>*{flex:1 1 160px}
+#cal{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:12px;
+  --fc-page-bg-color:transparent;--fc-neutral-bg-color:var(--s2);--fc-neutral-text-color:var(--mu);--fc-border-color:var(--bd);
+  --fc-button-bg-color:var(--s2);--fc-button-border-color:var(--bd);--fc-button-text-color:var(--tx);
+  --fc-button-hover-bg-color:#0f2248;--fc-button-hover-border-color:var(--ac);
+  --fc-button-active-bg-color:#0f2248;--fc-button-active-border-color:var(--ac);
+  --fc-today-bg-color:#4f8ef71a;--fc-list-event-hover-bg-color:var(--s2);--fc-more-link-bg-color:var(--s2)}
+#cal .fc-toolbar-title{font-size:16px}#cal .fc-toolbar-title::first-letter{text-transform:uppercase}
+#cal .fc-button{font-size:12px;padding:5px 9px;text-transform:capitalize}
+#cal .fc-button-primary:not(:disabled):active,#cal .fc-button-primary:not(:disabled).fc-button-active{background:#0f2248;border-color:var(--ac);color:var(--ac)}
+#cal .fc-event{cursor:pointer;border:0;padding:1px 3px}
+#cal .fc-event-title{white-space:normal;font-size:11px}
+#cal a{color:inherit;text-decoration:none}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px;font-size:11px;color:var(--mu)}
+.leyenda i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px;z-index:40}
+.modal form{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:16px;width:100%;max-width:480px;max-height:92vh;overflow:auto;display:grid;gap:8px}
+.modal label{display:grid;gap:3px;font-size:10px;color:var(--mu);text-transform:uppercase}
+.modal input:disabled{opacity:1;color:var(--tx);border-style:dashed}
+.acts{display:flex;gap:8px;justify-content:flex-end}
+#toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--s1);border:1px solid var(--bd);padding:8px 16px;border-radius:99px;z-index:50}
+@media(min-width:721px){#toast{bottom:20px}}
+</style>
+</head>
+<body>
+<div id="app" hidden>
+  <header>
+    <div style="display:flex;align-items:center"><img src="logo-u.png" alt="" class="hdr-logo" style="height:24px;width:auto"><b>Centro de reuniones</b></div>
+    <div class="acts"><span class="solo" id="soloLectura" hidden>👁 Solo lectura</span><button class="pri" id="bNueva" hidden>＋ Nueva</button></div>
+  </header>
+  <main>
+    <div class="filters"><select id="fBarrio"><option value="">Todos los barrios</option></select></div>
+    <div id="cal"></div>
+    <div class="leyenda" id="leyenda"></div>
+  </main>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <form id="form">
+    <input type="hidden" id="mId">
+    <b id="mTitulo"></b>
+    <label>Barrio / organización<input id="mBarrio" list="dlBarrio" required autocomplete="off"><datalist id="dlBarrio"></datalist></label>
+    <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <label>Día<input id="mFecha" type="date" required></label>
+      <label>Horas<input id="mHoras" placeholder="5-8 p.m" required></label>
+    </div>
+    <label>Ambientes<input id="mAmb" required></label>
+    <label>Actividad<input id="mAct" required></label>
+    <div class="acts">
+      <button type="button" class="dan" id="mDel" style="margin-right:auto">🗑 Eliminar</button>
+      <button type="button" id="mCancel">Cancelar</button>
+      <button class="pri" id="mSave">Guardar</button>
+    </div>
+  </form>
+</div>
+<div id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.8/locales/es.global.min.js"></script>
+<script src="app.js?v=4"></script>
+<script>
+const TABLA = 'actividades_centro';
+const PALETA = ['#2f6fd0','#b8791a','#2f8f6a','#9a4f86','#c0504a','#3b8ea5','#7a7f2a','#6b5bd2','#a05a2c','#4a7a8c'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sb = APP.sb;
+let data = [], cal, puedeEditar = false, colores = {}, toastT;
+function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2500); }
+
+sb.auth.getSession().then(({ data: { session } }) => session ? entrar() : location.href = 'index.html');
+
+async function entrar() {
+  $('app').hidden = false;
+  APP.mount('calendario');
+  puedeEditar = await APP.esSecretario();
+  $('bNueva').hidden = !puedeEditar; $('soloLectura').hidden = puedeEditar;
+  cal = new FullCalendar.Calendar($('cal'), {
+    locale: 'es', initialView: window.innerWidth < 720 ? 'listMonth' : 'dayGridMonth', firstDay: 0,
+    height: 'auto', dayMaxEvents: 3, buttonText: { today: 'hoy', month: 'mes', list: 'lista' },
+    headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,listMonth' },
+    eventClick: i => abrir(data.find(x => x.id === i.event.id))
+  });
+  cal.render();
+  await cargar();
+  sb.channel('actividades_centro').on('postgres_changes', { event: '*', schema: 'public', table: TABLA }, cargar).subscribe();
+}
+
+async function cargar() {
+  const { data: rows, error } = await sb.from(TABLA).select('*').order('fecha').range(0, 4999);
+  if (error) return toast('Error al cargar: ' + error.message);
+  data = rows;
+  const barrios = [...new Set(rows.map(r => r.barrio))].sort((a, b) => a.localeCompare(b, 'es'));
+  barrios.forEach((b, i) => colores[b] = PALETA[i % PALETA.length]);
+  const sel = $('fBarrio').value;
+  $('fBarrio').innerHTML = '<option value="">Todos los barrios</option>' + barrios.map(b => `<option>${esc(b)}</option>`).join('');
+  $('fBarrio').value = barrios.includes(sel) ? sel : '';
+  $('dlBarrio').innerHTML = barrios.map(b => `<option value="${esc(b)}">`).join('');
+  pintar();
+}
+
+function pintar() {
+  const f = $('fBarrio').value, lista = data.filter(r => !f || r.barrio === f);
+  cal.removeAllEvents();
+  cal.addEventSource(lista.map(r => ({ id: r.id, start: r.fecha, allDay: true, backgroundColor: colores[r.barrio], borderColor: colores[r.barrio],
+    title: `${r.horas || ''} | ${r.actividad || 'Sin descripción'} (${r.barrio})` })));
+  const usados = [...new Set(lista.map(r => r.barrio))];
+  $('leyenda').innerHTML = usados.map(b => `<span><i style="background:${colores[b]}"></i>${esc(b)}</span>`).join('');
+}
+$('fBarrio').onchange = pintar;
+
+// ── Modal: los secretarios editan; los demás solo ven el detalle ──
+function abrir(r) {
+  $('mTitulo').textContent = !puedeEditar ? '📅 Detalle de la actividad' : r ? '✏️ Editar actividad' : '➕ Nueva actividad';
+  $('mId').value = r?.id || ''; $('mBarrio').value = r?.barrio || ''; $('mFecha').value = r?.fecha || '';
+  $('mHoras').value = r?.horas || ''; $('mAmb').value = r?.ambientes || ''; $('mAct').value = r?.actividad || '';
+  ['mBarrio','mFecha','mHoras','mAmb','mAct'].forEach(id => $(id).disabled = !puedeEditar);
+  $('mSave').hidden = !puedeEditar; $('mDel').hidden = !puedeEditar || !r;
+  $('mCancel').textContent = puedeEditar ? 'Cancelar' : 'Cerrar';
+  $('modal').hidden = false;
+}
+const cerrar = () => $('modal').hidden = true;
+$('bNueva').onclick = () => abrir(null);
+$('mCancel').onclick = cerrar;
+$('modal').onclick = ev => { if (ev.target === $('modal')) cerrar(); };
+
+$('form').onsubmit = async ev => {
+  ev.preventDefault();
+  if (!puedeEditar) return;
+  const fila = { barrio: $('mBarrio').value.trim().toUpperCase(), fecha: $('mFecha').value, horas: $('mHoras').value.trim(),
+                 ambientes: $('mAmb').value.trim(), actividad: $('mAct').value.trim() };
+  const id = $('mId').value;
+  const { error } = id ? await sb.from(TABLA).update(fila).eq('id', id) : await sb.from(TABLA).insert(fila);
+  if (error) return toast('Error: ' + error.message);
+  cerrar(); toast('✓ Guardado'); cargar();
+};
+
+$('mDel').onclick = async () => {
+  const r = data.find(x => x.id === $('mId').value);
+  if (!r || !confirm(`¿Eliminar "${r.actividad || r.barrio}" del ${r.fecha.split('-').reverse().join('/')}?`)) return;
+  const { error } = await sb.from(TABLA).delete().eq('id', r.id);
+  if (error) return toast('Error: ' + error.message);
+  cerrar(); toast('🗑 Eliminada'); cargar();
+};
+</script>
+</body>
+</html>

@@ -10,6 +10,7 @@ const APP = (() => {
     ['entrevistas', 'index.html', '📋', 'Entrevistas'],
     ['fichas',      'fichas.html', '🪪', 'Fichas misioneras'],
     ['misioneros',  'misioneros.html', '✈️', 'Misioneros'],
+    ['calendario',  'calendario.html', '📅', 'Centro de reuniones'],
   ];
   const hoy = () => new Date().toLocaleDateString('en-CA');
 
