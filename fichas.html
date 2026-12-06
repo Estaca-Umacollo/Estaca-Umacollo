@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fichas misioneras — Estaca Umacollo</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:14px system-ui,sans-serif;min-height:100vh}
+main{max-width:1000px;margin:0 auto;padding:20px 14px 40px}
+h1{font-size:18px;margin-bottom:16px}
+.layout{display:flex;gap:30px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
+.form-panel{background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:20px;width:320px;max-width:100%}
+.form-panel h2{font-size:12px;color:var(--ac);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+label{display:block;font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin:12px 0 4px}
+input[type=text],input[type=date],select{width:100%;padding:9px 11px;background:var(--s2);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font:inherit;outline:none;color-scheme:dark}
+input:focus,select:focus{border-color:var(--ac)}
+.radio-group{display:flex;gap:14px;margin-top:10px}.radio-label{display:flex;align-items:center;gap:6px;font-size:13px;margin:0;text-transform:none;color:var(--tx)}
+.upload-box{border:2px dashed var(--bd);border-radius:10px;padding:14px;text-align:center;position:relative;background:var(--s2);font-size:12px;color:var(--mu)}
+.upload-box input{position:absolute;inset:0;opacity:0;cursor:pointer}
+#photoFileName{color:var(--ac);font-weight:700;margin-top:4px}
+#photoAdjust{margin-top:10px;background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:10px;display:none}
+.adj-row{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:11px;color:var(--mu)}.adj-row b{width:42px}.adj-row input{flex:1}.adj-row span{width:44px;color:var(--tx)}
+button.b{width:100%;margin-top:14px;padding:11px;border:0;border-radius:10px;font-weight:800;cursor:pointer;text-transform:uppercase;font-size:12px}
+.gen{background:var(--ac);color:#0b0f14}.dl{background:#1a5c2e;color:var(--gr);display:none}
+#statusMsg{font-size:12px;color:var(--mu);margin-top:8px;min-height:16px}#statusMsg.error{color:var(--rd)}#statusMsg.ok{color:var(--gr)}
+.preview{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%;overflow-x:auto}
+.preview>small{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:1px}
+
+/* ===== FICHA (diseño original, sin cambios) ===== */
+#fichaCanvas{width:420px;height:460px;flex:none;background:#ddeaf6;border-radius:24px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.4);display:flex;flex-direction:row;padding:16px 14px;position:relative;font-family:'Montserrat',sans-serif}
+.col-left{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+.photo-box{flex-grow:1;height:0;border-radius:20px;overflow:hidden;background:#b8cfe8;border:8px solid #fff;display:flex;align-items:center;justify-content:center;position:relative;z-index:2;cursor:grab;user-select:none;margin-bottom:8px}
+.photo-box:active{cursor:grabbing}
+.photo-box img{position:absolute;top:50%;left:50%;max-width:none;max-height:none;width:auto;height:auto;transform-origin:center;transform:translate(-50%,-50%);pointer-events:none}
+.photo-placeholder{display:flex;flex-direction:column;align-items:center;color:#7a98b8;font-size:.7rem;font-weight:600;text-align:center;gap:6px}
+.photo-placeholder svg{opacity:.45}
+.name-bar{position:relative;width:100%;min-height:44px;padding:6px 10px;background:#0f4c81;border-radius:12px;display:flex;align-items:center;justify-content:center;z-index:3}
+.name-bar span{color:#fff;font-weight:800;letter-spacing:.01px;text-transform:uppercase;text-align:center;width:100%;font-size:clamp(.9rem,3.5vw,1.4rem);line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.col-right{width:118px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;padding:4px 0 16px}
+.logo-area{display:flex;flex-direction:column;align-items:center;margin-bottom:10px}
+.hr{width:80px;height:1.5px;background:#b7c8df;margin:8px 0}
+.country-code{font-size:1.5rem;font-weight:900;color:#143e6b;letter-spacing:1px;margin-bottom:4px}
+.flag-box{width:78px;height:50px;border-radius:5px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.12);margin-bottom:5px}
+.flag-box svg{width:100%;height:100%;display:block}
+.mission-txt{font-size:.62rem;font-weight:900;color:#0f4c81;text-align:center;text-transform:uppercase;letter-spacing:.04em;line-height:1.35;max-width:108px;word-wrap:break-word;margin-bottom:4px}
+.ticket-block{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:6px}
+.ticket-svg{width:64px;height:40px}
+.ticket-date{font-size:.62rem;font-weight:900;color:#143e6b;white-space:nowrap;letter-spacing:.02em}
+</style>
+</head>
+<body>
+<main>
+  <h1>🪪 Generador de fichas misioneras</h1>
+  <div class="layout">
+    <div class="form-panel">
+      <h2>Datos del misionero</h2>
+      <div class="radio-group">
+        <label class="radio-label"><input type="radio" name="titleType" value="ELDER" checked> Élder</label>
+        <label class="radio-label"><input type="radio" name="titleType" value="HERMANA"> Hermana</label>
+      </div>
+      <label>Apellido del misionero</label>
+      <input type="text" id="elderName" placeholder="Ej: MAMANI">
+      <label>Foto del misionero</label>
+      <div class="upload-box"><input type="file" id="photoInput" accept="image/*">📷 Haz clic o arrastra la foto
+        <div id="photoFileName">Sin archivo seleccionado</div></div>
+      <div id="photoAdjust">
+        <div class="adj-row"><b>Zoom</b><input type="range" id="photoZoom" min="10" max="300" value="100"><span id="zoomVal">100%</span></div>
+        <div class="adj-row"><b>Pos X</b><input type="range" id="photoPosX" min="-300" max="300" value="0"><span id="posXVal">0px</span></div>
+        <div class="adj-row"><b>Pos Y</b><input type="range" id="photoPosY" min="-300" max="300" value="0"><span id="posYVal">0px</span></div>
+      </div>
+      <label>País de misión</label>
+      <select id="countrySelect">
+        <option value="">-- Seleccionar país --</option>
+        <option value="BRA">🇧🇷 Brasil</option><option value="ARG">🇦🇷 Argentina</option><option value="CHL">🇨🇱 Chile</option>
+        <option value="COL">🇨🇴 Colombia</option><option value="ECU">🇪🇨 Ecuador</option><option value="BOL">🇧🇴 Bolivia</option>
+        <option value="PER">🇵🇪 Perú</option><option value="MEX">🇲🇽 México</option><option value="USA">🇺🇸 Estados Unidos</option>
+        <option value="ESP">🇪🇸 España</option><option value="URY">🇺🇾 Uruguay</option><option value="VEN">🇻🇪 Venezuela</option>
+        <option value="PAN">🇵🇦 Panamá</option><option value="GUA">🇬🇹 Guatemala</option><option value="POR">🇵🇹 Portugal</option>
+      </select>
+      <label>Misión (nombre completo)</label>
+      <input type="text" id="missionCity" placeholder="Ej: SAO PAULO INTERLAGOS">
+      <label>Fecha de salida</label><input type="date" id="dateOut">
+      <label>Fecha de retorno</label><input type="date" id="dateReturn">
+      <button class="b gen" id="btnGenFicha">✔ Generar ficha</button>
+      <button class="b dl" id="btnDownload">⬇ Descargar ficha PNG</button>
+      <div id="statusMsg"></div>
+    </div>
+
+    <div class="preview">
+      <small>Vista previa de impresión</small>
+      <div id="fichaCanvas">
+        <div class="col-left">
+          <div class="photo-box" id="photoContainer">
+            <div class="photo-placeholder">
+              <svg width="70" height="70" viewBox="0 0 70 70" fill="none"><circle cx="35" cy="26" r="16" fill="#7a98b8"/><ellipse cx="35" cy="62" rx="26" ry="18" fill="#7a98b8"/></svg>
+              <div>Foto del<br>misionero</div>
+            </div>
+          </div>
+          <div class="name-bar"><span id="cardName">ELDER ________</span></div>
+        </div>
+        <div class="col-right">
+          <div class="logo-area"><img src="https://i.ibb.co/N207ZLbg/width-165.png" alt="Estaca Umacollo" style="width:90px;height:90px;object-fit:contain" crossorigin="anonymous"></div>
+          <div class="hr"></div>
+          <div class="country-code" id="cardCountryCode">—</div>
+          <div class="flag-box" id="flagContainer"></div>
+          <div class="mission-txt" id="cardMissionCity">—</div>
+          <div class="hr"></div>
+          <div class="ticket-block"><img src="https://i.ibb.co/ymvY1JfR/avionderecha.png" alt="Salida" class="ticket-svg" crossorigin="anonymous"><div class="ticket-date" id="cardDateOut">— — ——</div></div>
+          <div class="ticket-block"><img src="https://i.ibb.co/0yfmh4qz/avionizquierda.png" alt="Retorno" class="ticket-svg" crossorigin="anonymous"><div class="ticket-date" id="cardDateReturn">— — ——</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
+<script src="app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+// Solo entra quien tenga sesión iniciada (la sesión se comparte con la página de Entrevistas)
+APP.sb.auth.getSession().then(({ data: { session } }) => session ? APP.mount('fichas') : location.href = 'index.html');
+
+const FLAGS = {
+  BRA:`<svg viewBox="0 0 78 50"><rect width="78" height="50" fill="#009C3B"/><polygon points="39,4 74,25 39,46 4,25" fill="#FFDF00"/><circle cx="39" cy="25" r="12" fill="#002776"/><path d="M27.5,22 Q39,17 50.5,22" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="33" cy="27" r="1.4" fill="white"/><circle cx="39" cy="30" r="1.4" fill="white"/><circle cx="45" cy="27" r="1.4" fill="white"/><circle cx="36" cy="31" r="1.2" fill="white"/><circle cx="42" cy="31" r="1.2" fill="white"/></svg>`,
+  ARG:`<svg viewBox="0 0 78 50"><rect width="78" height="17" fill="#74ACDF"/><rect y="17" width="78" height="16" fill="white"/><rect y="33" width="78" height="17" fill="#74ACDF"/><g transform="translate(39,25)"><circle r="7" fill="#F6B40E"/></g></svg>`,
+  CHL:`<svg viewBox="0 0 78 50"><rect width="78" height="25" fill="white"/><rect y="25" width="78" height="25" fill="#D52B1E"/><rect width="25" height="25" fill="#0032A0"/><polygon points="12.5,4 14.9,11.4 22.6,11.4 16.4,15.6 18.8,23 12.5,18.6 6.2,23 8.6,15.6 2.4,11.4 10.1,11.4" fill="white"/></svg>`,
+  COL:`<svg viewBox="0 0 78 50"><rect width="78" height="25" fill="#FCD116"/><rect y="25" width="78" height="13" fill="#003087"/><rect y="38" width="78" height="12" fill="#CE1126"/></svg>`,
+  ECU:`<svg viewBox="0 0 78 50"><rect width="78" height="25" fill="#FFD100"/><rect y="25" width="78" height="13" fill="#003580"/><rect y="38" width="78" height="12" fill="#EF3340"/></svg>`,
+  BOL:`<svg viewBox="0 0 78 50"><rect width="78" height="17" fill="#D52B1E"/><rect y="17" width="78" height="16" fill="#F4E400"/><rect y="33" width="78" height="17" fill="#007A33"/></svg>`,
+  PER:`<svg viewBox="0 0 78 50"><rect width="78" height="50" fill="#D91023"/><rect x="26" width="26" height="50" fill="white"/></svg>`,
+  MEX:`<svg viewBox="0 0 78 50"><rect width="26" height="50" fill="#006847"/><rect x="26" width="26" height="50" fill="white"/><rect x="52" width="26" height="50" fill="#CE1126"/><ellipse cx="39" cy="25" rx="5" ry="6" fill="#8B5E3C" opacity="0.55"/></svg>`,
+  USA:`<svg viewBox="0 0 78 50"><rect width="78" height="50" fill="#B22234"/><rect y="3.84" width="78" height="3.84" fill="white"/><rect y="11.54" width="78" height="3.84" fill="white"/><rect y="19.23" width="78" height="3.84" fill="white"/><rect y="26.92" width="78" height="3.84" fill="white"/><rect y="34.62" width="78" height="3.84" fill="white"/><rect y="42.31" width="78" height="3.84" fill="white"/><rect width="31" height="26.92" fill="#3C3B6E"/><g fill="white"><circle cx="3.5" cy="3.5" r="1.3"/><circle cx="9" cy="3.5" r="1.3"/><circle cx="14.5" cy="3.5" r="1.3"/><circle cx="20" cy="3.5" r="1.3"/><circle cx="25.5" cy="3.5" r="1.3"/><circle cx="6.2" cy="7.7" r="1.3"/><circle cx="11.7" cy="7.7" r="1.3"/><circle cx="17.2" cy="7.7" r="1.3"/><circle cx="22.7" cy="7.7" r="1.3"/><circle cx="28.2" cy="7.7" r="1.3"/><circle cx="3.5" cy="11.9" r="1.3"/><circle cx="9" cy="11.9" r="1.3"/><circle cx="14.5" cy="11.9" r="1.3"/><circle cx="20" cy="11.9" r="1.3"/><circle cx="25.5" cy="11.9" r="1.3"/><circle cx="6.2" cy="16.1" r="1.3"/><circle cx="11.7" cy="16.1" r="1.3"/><circle cx="17.2" cy="16.1" r="1.3"/><circle cx="22.7" cy="16.1" r="1.3"/><circle cx="28.2" cy="16.1" r="1.3"/><circle cx="3.5" cy="20.3" r="1.3"/><circle cx="9" cy="20.3" r="1.3"/><circle cx="14.5" cy="20.3" r="1.3"/><circle cx="20" cy="20.3" r="1.3"/><circle cx="25.5" cy="20.3" r="1.3"/></g></svg>`,
+  ESP:`<svg viewBox="0 0 78 50"><rect width="78" height="50" fill="#AA151B"/><rect y="12" width="78" height="26" fill="#F1BF00"/></svg>`,
+  URY:`<svg viewBox="0 0 78 50"><rect width="78" height="50" fill="white"/><rect y="0" width="78" height="6.25" fill="#0038A8"/><rect y="12.5" width="78" height="6.25" fill="#0038A8"/><rect y="25" width="78" height="6.25" fill="#0038A8"/><rect y="37.5" width="78" height="6.25" fill="#0038A8"/><rect width="31" height="25" fill="white"/><circle cx="15.5" cy="12.5" r="6" fill="#FFD700"/></svg>`,
+  VEN:`<svg viewBox="0 0 78 50"><rect width="78" height="17" fill="#CF142B"/><rect y="17" width="78" height="16" fill="#FFD700"/><rect y="33" width="78" height="17" fill="#003DA5"/></svg>`,
+  PAN:`<svg viewBox="0 0 78 50"><rect width="78" height="50" fill="white"/><rect width="39" height="25" fill="#005293"/><rect x="39" y="25" width="39" height="25" fill="#DB0000"/></svg>`,
+  GUA:`<svg viewBox="0 0 78 50"><rect width="78" height="50" fill="#4997D0"/><rect x="26" width="26" height="50" fill="white"/></svg>`,
+  POR:`<svg viewBox="0 0 780 500"><rect width="780" height="500" fill="#FF0000"/><rect width="312" height="500" fill="#046A38"/><g transform="translate(312,250)"><circle r="90" fill="none" stroke="#FFD700" stroke-width="12"/><ellipse rx="90" ry="35" fill="none" stroke="#FFD700" stroke-width="8"/><ellipse rx="35" ry="90" fill="none" stroke="#FFD700" stroke-width="8"/></g><g transform="translate(312,250)"><path d="M -40 -55 L 40 -55 L 40 10 Q 40 55 0 80 Q -40 55 -40 10 Z" fill="white" stroke="#D00000" stroke-width="8"/><circle cx="0" cy="-25" r="8" fill="#003399"/><circle cx="-18" cy="0" r="8" fill="#003399"/><circle cx="18" cy="0" r="8" fill="#003399"/><circle cx="0" cy="0" r="8" fill="#003399"/><circle cx="0" cy="25" r="8" fill="#003399"/></g></svg>`
+};
+const MESES = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+const $ = id => document.getElementById(id);
+const fmt = s => { if (!s) return '— — ——'; const [y, m, d] = s.split('-'); return `${+d} ${MESES[+m - 1]} ${y}`; };
+const titulo = () => document.querySelector('input[name=titleType]:checked').value;
+
+function updateCard() {
+  const name = $('elderName').value.trim().toUpperCase(), c = $('countrySelect').value, m = $('missionCity').value.trim().toUpperCase();
+  $('cardName').textContent = `${titulo()} ${name || '________'}`;
+  $('cardCountryCode').textContent = c || '—';
+  $('flagContainer').innerHTML = FLAGS[c] || '';
+  $('cardMissionCity').textContent = m || '—';
+  $('cardDateOut').textContent = fmt($('dateOut').value);
+  $('cardDateReturn').textContent = fmt($('dateReturn').value);
+}
+function setStatus(msg, type) { $('statusMsg').textContent = msg; $('statusMsg').className = type || ''; }
+
+// ── Foto: zoom y arrastre ──
+let zoom = 100, posX = 0, posY = 0, drag = null;
+function applyPhoto() {
+  const img = document.querySelector('#photoContainer img'); if (!img) return;
+  img.style.transform = `translate(calc(-50% + ${posX}px), calc(-50% + ${posY}px)) scale(${zoom / 100})`;
+  $('photoPosX').value = posX; $('photoPosY').value = posY; $('photoZoom').value = zoom;
+  $('posXVal').textContent = Math.round(posX) + 'px'; $('posYVal').textContent = Math.round(posY) + 'px'; $('zoomVal').textContent = Math.round(zoom) + '%';
+}
+function setPhoto(src) {
+  const box = $('photoContainer');
+  box.innerHTML = `<img src="${src}" draggable="false" alt="foto">`;
+  const img = box.firstChild;
+  const init = () => {
+    if (!img.naturalWidth || !box.clientWidth) return setTimeout(init, 50);
+    const fit = Math.min(box.clientWidth / img.naturalWidth, box.clientHeight / img.naturalHeight);
+    zoom = Math.round(fit * 100); posX = posY = 0;
+    $('photoZoom').min = Math.max(1, zoom);
+    applyPhoto();
+  };
+  img.onload = init; if (img.complete) init();
+}
+const box = $('photoContainer');
+box.addEventListener('mousedown', e => { if (box.querySelector('img')) { drag = { x: e.clientX - posX, y: e.clientY - posY }; e.preventDefault(); } });
+window.addEventListener('mousemove', e => { if (drag) { posX = e.clientX - drag.x; posY = e.clientY - drag.y; applyPhoto(); } });
+window.addEventListener('mouseup', () => drag = null);
+box.addEventListener('wheel', e => {
+  if (!box.querySelector('img')) return; e.preventDefault();
+  zoom = Math.max(+$('photoZoom').min || 1, Math.min(300, zoom + (e.deltaY < 0 ? 5 : -5))); applyPhoto();
+}, { passive: false });
+$('photoZoom').oninput = e => { zoom = +e.target.value; applyPhoto(); };
+$('photoPosX').oninput = e => { posX = +e.target.value; applyPhoto(); };
+$('photoPosY').oninput = e => { posY = +e.target.value; applyPhoto(); };
+$('photoInput').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  $('photoFileName').textContent = f.name;
+  const r = new FileReader();
+  r.onload = ev => { $('photoAdjust').style.display = 'block'; setPhoto(ev.target.result); };
+  r.readAsDataURL(f);
+};
+['elderName', 'missionCity'].forEach(id => $(id).oninput = updateCard);
+['countrySelect', 'dateOut', 'dateReturn'].forEach(id => $(id).onchange = updateCard);
+document.querySelectorAll('input[name=titleType]').forEach(r => r.onchange = updateCard);
+
+// ── Generar (valida y deja registro en la base) y descargar ──
+$('btnGenFicha').onclick = async () => {
+  updateCard();
+  const nombre = $('elderName').value.trim(), pais = $('countrySelect').value, mision = $('missionCity').value.trim();
+  if (!nombre || !pais || !mision) return setStatus('⚠ Completa apellido, país y misión.', 'error');
+  $('btnDownload').style.display = 'block';
+  const { error } = await APP.sb.from('fichas_registro').insert({
+    tipo: titulo(), nombre, pais, mision, fecha_salida: $('dateOut').value || null, fecha_retorno: $('dateReturn').value || null });
+  setStatus(error ? '✔ Ficha lista (no se pudo guardar el registro: ' + error.message + ')' : '✔ Ficha lista y registrada.', error ? 'error' : 'ok');
+};
+$('btnDownload').onclick = () => {
+  setStatus('Exportando…');
+  html2canvas($('fichaCanvas'), { scale: 3, useCORS: true, allowTaint: true }).then(c => {
+    const a = document.createElement('a');
+    a.download = `Ficha_${titulo()}_${$('elderName').value.trim() || 'MISIONERO'}.png`;
+    a.href = c.toDataURL('image/png'); a.click(); setStatus('✔ Descargado.', 'ok');
+  }).catch(err => setStatus('⚠ Error: ' + err, 'error'));
+};
+updateCard();
+</script>
+</body>
+</html>
