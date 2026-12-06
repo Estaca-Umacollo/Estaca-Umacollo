@@ -59,5 +59,16 @@ const APP = (() => {
     } catch (e) { /* los avisos nunca deben romper la página */ }
   }
 
-  return { sb, mount, hoy };
+  // ¿El usuario es secretario? (se consulta una vez). Las pestañas de secretaría usan esto
+  // para ocultar Nuevo/Editar/Eliminar; el bloqueo real lo hacen las políticas de Supabase.
+  let _sec;
+  async function esSecretario() {
+    if (_sec === undefined) {
+      try { const { data } = await sb.from('perfiles').select('rol').maybeSingle(); _sec = data?.rol === 'secretario'; }
+      catch (e) { _sec = false; }
+    }
+    return _sec;
+  }
+
+  return { sb, mount, hoy, esSecretario };
 })();
