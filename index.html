@@ -154,7 +154,7 @@ function render() {
         <div class="m">${esc(e.motivo)}</div>
         ${e.comentarios ? `<div class="m">💬 ${esc(e.comentarios)}</div>` : ''}
       </div>
-      <button data-a="wa" data-id="${e.id}">💬 WA</button>
+      <button data-a="wa" data-id="${e.id}" title="Copiar mensaje" aria-label="Copiar mensaje">💬</button>
       <button data-a="edit" data-id="${e.id}">✏️</button>
     </div>`).join('') || '<p style="color:var(--mu);text-align:center;padding:30px">No hay entrevistas</p>';
 }
@@ -166,7 +166,7 @@ $('lista').onclick = async ev => {
   const b = ev.target.closest('[data-a]'); if (!b) return;
   const e = data.find(x => x.id === b.dataset.id);
   if (b.dataset.a === 'edit') abrir(e);
-  if (b.dataset.a === 'wa') whatsapp(e);
+  if (b.dataset.a === 'wa') mensaje(e);
   if (b.dataset.a === 'chk') {
     const estado = e.estado === 'Entrevistado' ? 'Pendiente' : 'Entrevistado';
     e.estado = estado; render();
@@ -214,17 +214,20 @@ $('mDel').onclick = async () => {
   cerrar(); toast('🗑 Eliminada'); cargar();
 };
 
-// ── WhatsApp ──
-function whatsapp(e) {
-  let tel = (e.telefono || '').replace(/\D/g, '');
-  if (!tel) return toast('⚠ Sin número registrado');
-  if (tel.length === 9) tel = '51' + tel;
+// ── Mensaje de confirmación (se copia al portapapeles) ──
+async function copiar(txt) {
+  try { await navigator.clipboard.writeText(txt); return true; }
+  catch { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select();
+          const ok = document.execCommand('copy'); t.remove(); return ok; }
+}
+async function mensaje(e) {
   const hr = new Date().getHours();
-  const saludo = hr < 12 ? 'Buenos días' : hr < 19 ? 'Buenas tardes' : 'Buenas noches';
+  const [saludo, ] = hr < 12 ? ['Buenos días'] : hr < 19 ? ['Buenas tardes'] : ['Buenas noches'];
   const nom = e.nombre.trim().split(/\s+/);
   const mujer = nom[0].toLowerCase().endsWith('a') || ['carmen','miriam','ruth','noemi','ester','raquel','abigail','beatriz','luz','mabel','marisol'].includes(nom[0].toLowerCase());
-  const msg = `${saludo} ${mujer ? 'Hermana' : 'Hermano'} ${nom.slice(0, 2).join(' ')}, el día ${ddmm(e.fecha)}${e.hora ? ' a las ' + e.hora : ''} tendrá una entrevista en la estaca. Me confirma si podrá asistir`;
-  window.open(`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`, '_blank');
+  const dia = new Date(e.fecha + 'T12:00').toLocaleDateString('es-PE', { weekday: 'long' });
+  const msg = `${saludo} ${mujer ? 'Hermana' : 'Hermano'} ${nom.slice(0, 2).join(' ')}, el día ${dia} tendrá una entrevista en la estaca${e.hora ? ' a las ' + e.hora : ''}, me confirma si podrá asistir`;
+  toast(await copiar(msg) ? '✓ Mensaje copiado' : '⚠ No se pudo copiar');
 }
 
 window.addEventListener('hashchange', () => location.reload());
