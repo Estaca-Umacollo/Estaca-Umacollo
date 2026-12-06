@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Entrevistas — Estaca Umacollo</title>
+<link rel="stylesheet" href="app.css">
 <style>
 :root{--bg:#0b0f14;--s1:#111720;--s2:#181f2b;--bd:#252e3d;--tx:#e2eaf5;--mu:#6b7a94;--ac:#4f8ef7;--gr:#34c06a;--wa:#e8a020;--rd:#e8504a}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -44,7 +45,7 @@ button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ac)}
 <div id="app" hidden>
   <header>
     <div><b>Estaca Umacollo</b><small>Rol de entrevistas</small></div>
-    <div class="acts"><button class="pri" id="bNueva">＋ Nueva</button><button id="bSalir">Salir</button></div>
+    <div class="acts"><button class="pri" id="bNueva">＋ Nueva</button></div>
   </header>
   <main>
     <div class="stats">
@@ -92,11 +93,8 @@ button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ac)}
 <div id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
+<script src="app.js"></script>
 <script>
-// ── CONFIGURACIÓN: pega aquí los datos de Supabase (Project Settings → API) ──
-const SUPABASE_URL = 'https://pdkayaafgngqceanhsve.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_gw_Q-8rs4m5IRon3AjXqHg_4l22jlHH';
-
 const ESTADOS = ['Pendiente','Confirmo','Entrevistado','No asistira'];
 const PDTES   = ['Pdte Mutze','Pdte Ramos','Pdte Rocha'];
 const BARRIOS = ['Union','Arces','Primavera','Pachacutec','Libertad','Alto Libertad','Carmen Alto','Umacollo','Otro'];
@@ -107,7 +105,7 @@ const hoy = () => new Date().toLocaleDateString('en-CA');           // yyyy-mm-d
 const ddmm = s => s.split('-').reverse().join('/');
 const opts = (arr, first) => (first ? `<option value="">${first}</option>` : '') + arr.map(x => `<option>${x}</option>`).join('');
 
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const sb = APP.sb;   // conexión compartida (configurada en app.js)
 let data = [], toastT;
 
 function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2500); }
@@ -118,11 +116,12 @@ $('login').onsubmit = async ev => {
   const { error } = await sb.auth.signInWithPassword({ email: $('lEmail').value, password: $('lPass').value });
   if (error) toast('Correo o contraseña incorrectos'); else entrar();
 };
-$('bSalir').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 
 async function entrar() {
   $('login').hidden = true; $('app').hidden = false;
+  APP.mount('entrevistas');
   await cargar();
+  if (location.hash === '#revisar') { $('fRango').value = 'pas'; $('fEstado').value = 'pend'; render(); }
   sb.channel('entrevistas').on('postgres_changes', { event: '*', schema: 'public', table: 'entrevistas' }, cargar).subscribe();
 }
 
@@ -228,6 +227,7 @@ function whatsapp(e) {
   window.open(`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
+window.addEventListener('hashchange', () => location.reload());
 // ── Inicio ──
 sb.auth.getSession().then(({ data: { session } }) => { if (session) entrar(); });
 </script>
