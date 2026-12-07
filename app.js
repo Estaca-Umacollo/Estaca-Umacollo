@@ -1,4 +1,12 @@
 // Código compartido por todas las páginas: conexión, menú lateral y notificaciones.
+// Escala la interfaz según el ancho de la pantalla: normal hasta ~1600 px y hasta un 25 % más grande en pantallas anchas.
+(() => {
+  const ajustar = () => {
+    const w = window.innerWidth;
+    document.documentElement.style.zoom = w <= 1600 ? '' : Math.min(1.25, w / 1600).toFixed(2);
+  };
+  ajustar(); window.addEventListener('resize', ajustar);
+})();
 // Icono de la pestaña del navegador (se aplica a todas las páginas)
 (() => {
   let l = document.querySelector('link[rel~="icon"]');
@@ -26,12 +34,18 @@ const APP = (() => {
     const a = document.createElement('aside');
     a.id = 'side';
     a.innerHTML = `
-      <div class="sb-brand"><img src="logo-u.png" alt="" class="logo-u" style="height:30px;width:auto"><div><b>Estaca Umacollo</b><small>Panel de gestión</small></div></div>
+      <div class="sb-top"><div class="sb-brand"><img src="logo-u.png" alt="" class="logo-u" style="height:30px;width:auto"><div><b>Estaca Umacollo</b><small>Panel de gestión</small></div></div><button id="sbToggle" aria-label="Mostrar u ocultar menú" title="Mostrar u ocultar menú">☰</button></div>
       <a id="notif" class="notif" href="index.html#revisar" hidden></a>
       <nav>${PAGES.map(p => `<a href="${p[1]}" class="${p[0] === active ? 'on' : ''}">
         <span>${p[2]}</span><em>${p[3]}</em><i class="bdg" id="bdg-${p[0]}" hidden></i></a>`).join('')}</nav>
       <button id="sbSalir">Salir</button>`;
     document.body.prepend(a);
+    // Menú plegable (☰): se recuerda la elección en este navegador
+    try { if (localStorage.getItem('sideMin') === '1') document.body.classList.add('side-min'); } catch (e) {}
+    document.getElementById('sbToggle').onclick = () => {
+      const min = document.body.classList.toggle('side-min');
+      try { localStorage.setItem('sideMin', min ? '1' : '0'); } catch (e) {}
+    };
     document.getElementById('sbSalir').onclick = async () => { await sb.auth.signOut(); location.href = 'index.html'; };
     notificar();
   }

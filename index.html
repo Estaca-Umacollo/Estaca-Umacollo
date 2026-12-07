@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Entrevistas — Estaca Umacollo</title>
-<link rel="stylesheet" href="app.css?v=4">
+<link rel="stylesheet" href="app.css?v=5">
 <style>
 :root{--bg:#0b0f14;--s1:#111720;--s2:#181f2b;--bd:#252e3d;--tx:#e2eaf5;--mu:#6b7a94;--ac:#4f8ef7;--gr:#34c06a;--wa:#e8a020;--rd:#e8504a}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -21,7 +21,10 @@ button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ac)}
 .stat b{display:block;font-size:26px;font-family:monospace}.stat span{font-size:10px;color:var(--mu);text-transform:uppercase}
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.filters>*{flex:1 1 130px}
 .card{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
-.card.ok{opacity:.6}.card .i{flex:1;min-width:0}.card .n{font-weight:600;margin-bottom:3px}
+.card{border-left-width:4px}.card.ok{opacity:.7}
+.card.st-ok{border-left-color:var(--gr)}.card.st-pen{border-left-color:var(--wa)}.card.st-con{border-left-color:var(--ac)}.card.st-no{border-left-color:var(--rd)}
+.tag.st-ok{color:var(--gr);border-color:var(--gr);background:#34c06a1a}.tag.st-pen{color:var(--wa);border-color:var(--wa);background:#e8a0201a}
+.tag.st-con{color:var(--ac);border-color:var(--ac);background:#4f8ef71a}.tag.st-no{color:var(--rd);border-color:var(--rd);background:#e8504a1a}.card .i{flex:1;min-width:0}.card .n{font-weight:600;margin-bottom:3px}
 .card .m{font-size:11px;color:var(--mu);display:flex;gap:6px;flex-wrap:wrap}
 .tag{background:var(--s2);border:1px solid var(--bd);border-radius:99px;padding:1px 8px;font-size:10px}
 .chk{width:20px;height:20px;padding:0;flex:none}.chk.on{background:var(--gr);border-color:var(--gr)}
@@ -93,9 +96,10 @@ button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ac)}
 <div id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 <script>
 const ESTADOS = ['Pendiente','Confirmo','Entrevistado','No asistira'];
+const CLS = { 'Entrevistado': 'st-ok', 'Pendiente': 'st-pen', 'Confirmo': 'st-con', 'No asistira': 'st-no' };
 const PDTES   = ['Pdte Mutze','Pdte Ramos','Pdte Rocha'];
 const BARRIOS = ['Union','Arces','Primavera','Pachacutec','Libertad','Alto Libertad','Carmen Alto','Umacollo','Otro'];
 
@@ -146,11 +150,11 @@ function render() {
     .sort((a, b) => r === 'pas' ? k(b).localeCompare(k(a)) : k(a).localeCompare(k(b)));
 
   $('lista').innerHTML = lista.map(e => `
-    <div class="card ${e.estado === 'Entrevistado' ? 'ok' : ''}">
+    <div class="card ${CLS[e.estado] || ''} ${e.estado === 'Entrevistado' ? 'ok' : ''}">
       <button class="chk ${e.estado === 'Entrevistado' ? 'on' : ''}" data-a="chk" data-id="${e.id}">${e.estado === 'Entrevistado' ? '✓' : ''}</button>
       <div class="i">
         <div class="n">${esc(e.nombre)}</div>
-        <div class="m"><span>${ddmm(e.fecha)} ${esc(e.hora)}</span><span class="tag">${esc(e.barrio)}</span><span class="tag">${esc(e.entrevistador)}</span><span class="tag">${esc(e.estado)}</span></div>
+        <div class="m"><span>${ddmm(e.fecha)} ${esc(e.hora)}</span><span class="tag">${esc(e.barrio)}</span><span class="tag">${esc(e.entrevistador)}</span><span class="tag ${CLS[e.estado] || ''}">${esc(e.estado)}</span></div>
         <div class="m">${esc(e.motivo)}</div>
         ${e.comentarios ? `<div class="m">💬 ${esc(e.comentarios)}</div>` : ''}
       </div>

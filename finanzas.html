@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Finanzas — Estaca Umacollo</title>
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=5">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--tx);font:14px system-ui,sans-serif;min-height:100vh}
@@ -86,7 +86,7 @@ td{padding:10px 12px;border-bottom:1px solid var(--bd)}tr:last-child td{border-b
 <div id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=5"></script>
 <script>
 const sb = APP.sb, $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
