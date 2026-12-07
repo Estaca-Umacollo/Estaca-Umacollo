@@ -17,6 +17,7 @@ const APP = (() => {
     ['fichas',      'fichas.html', '🪪', 'Fichas misioneras'],
     ['misioneros',  'misioneros.html', '✈️', 'Misioneros'],
     ['calendario',  'calendario.html', '📅', 'Centro de reuniones'],
+    ['finanzas', 'finanzas.html', '💰', 'Finanzas'],
   ];
   const hoy = () => new Date().toLocaleDateString('en-CA');
 
