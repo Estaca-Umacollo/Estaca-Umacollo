@@ -1,4 +1,10 @@
 // Código compartido por todas las páginas: conexión, menú lateral y notificaciones.
+// Icono de la pestaña del navegador (se aplica a todas las páginas)
+(() => {
+  let l = document.querySelector('link[rel~="icon"]');
+  if (!l) { l = document.createElement('link'); l.rel = 'icon'; document.head.appendChild(l); }
+  l.href = 'logo-u.png?v=1';
+})();
 // Requiere cargar antes supabase-js. La URL y la clave se configuran SOLO aquí.
 const APP = (() => {
   const SUPABASE_URL = 'https://pdkayaafgngqceanhsve.supabase.co';
