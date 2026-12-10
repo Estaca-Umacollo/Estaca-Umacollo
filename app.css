@@ -32,3 +32,4 @@ body.has-side{padding-left:230px}
   #side nav a span{font-size:18px}.bdg{position:absolute;top:0;right:12px}
   #sbSalir{padding:8px 10px}
 }
+.modal form{max-height:calc(92vh / var(--z,1))!important}

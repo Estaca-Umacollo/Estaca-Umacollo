@@ -1,9 +1,11 @@
 // Código compartido por todas las páginas: conexión, menú lateral y notificaciones.
-// Escala la interfaz según el ancho de la pantalla: normal hasta ~1600 px y hasta un 25 % más grande en pantallas anchas.
+// Escala la interfaz según la pantalla: celular sin cambios, tablet y computadora más grandes.
 (() => {
   const ajustar = () => {
     const w = window.innerWidth;
-    document.documentElement.style.zoom = w <= 1600 ? '' : Math.min(1.25, w / 1600).toFixed(2);
+    const z = w <= 720 || window.innerHeight < 500 ? 1 : w < 1000 ? 1.15 : Math.min(1.6, Math.max(1.25, w / 1280));
+    document.documentElement.style.zoom = z.toFixed(2);
+    document.documentElement.style.setProperty('--z', z.toFixed(2));
   };
   ajustar(); window.addEventListener('resize', ajustar);
 })();
@@ -41,7 +43,9 @@ const APP = (() => {
       <button id="sbSalir">Salir</button>`;
     document.body.prepend(a);
     // Menú plegable (☰): se recuerda la elección en este navegador
-    try { if (localStorage.getItem('sideMin') === '1') document.body.classList.add('side-min'); } catch (e) {}
+    let pref = null;
+    try { pref = localStorage.getItem('sideMin'); } catch (e) {}
+    if (pref === '1' || (pref === null && window.innerWidth < 1100)) document.body.classList.add('side-min');
     document.getElementById('sbToggle').onclick = () => {
       const min = document.body.classList.toggle('side-min');
       try { localStorage.setItem('sideMin', min ? '1' : '0'); } catch (e) {}
@@ -92,5 +96,18 @@ const APP = (() => {
     return _sec;
   }
 
-  return { sb, mount, hoy, esSecretario };
+  function unaVez(guardar) {
+    let ocupado = false;
+    return async ev => {
+      ev.preventDefault();
+      if (ocupado) return;
+      ocupado = true;
+      const b = ev.submitter, texto = b?.textContent;
+      if (b) { b.disabled = true; b.textContent = 'Guardando…'; }
+      try { await guardar(ev); }
+      finally { ocupado = false; if (b) { b.disabled = false; b.textContent = texto; } }
+    };
+  }
+
+  return { sb, mount, hoy, esSecretario, unaVez };
 })();
