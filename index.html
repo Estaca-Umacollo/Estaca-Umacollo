@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Entrevistas — Estaca Umacollo</title>
+<title>Estaca Umacollo</title>
 <link rel="stylesheet" href="app.css?v=5">
 <style>
 :root{--bg:#0b0f14;--s1:#111720;--s2:#181f2b;--bd:#252e3d;--tx:#e2eaf5;--mu:#6b7a94;--ac:#4f8ef7;--gr:#34c06a;--wa:#e8a020;--rd:#e8504a}
@@ -21,12 +21,28 @@ button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ac)}
 .stat b{display:block;font-size:26px;font-family:monospace}.stat span{font-size:10px;color:var(--mu);text-transform:uppercase}
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.filters>*{flex:1 1 130px}
 .card{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
-.card{border-left-width:4px}.card.ok{opacity:.7}
+.card{border-left-width:4px}
 .card.st-ok{border-left-color:var(--gr)}.card.st-pen{border-left-color:var(--wa)}.card.st-con{border-left-color:var(--ac)}.card.st-no{border-left-color:var(--rd)}
 .tag.st-ok{color:var(--gr);border-color:var(--gr);background:#34c06a1a}.tag.st-pen{color:var(--wa);border-color:var(--wa);background:#e8a0201a}
 .tag.st-con{color:var(--ac);border-color:var(--ac);background:#4f8ef71a}.tag.st-no{color:var(--rd);border-color:var(--rd);background:#e8504a1a}.card .i{flex:1;min-width:0}.card .n{font-weight:600;margin-bottom:3px}
 .card .m{font-size:11px;color:var(--mu);display:flex;gap:6px;flex-wrap:wrap}
 .tag{background:var(--s2);border:1px solid var(--bd);border-radius:99px;padding:1px 8px;font-size:10px}
+/* tarjetas más visuales */
+.card{--c:var(--bd);padding:12px}
+.card.st-ok{--c:var(--gr)}.card.st-pen{--c:var(--wa)}.card.st-con{--c:var(--ac)}.card.st-no{--c:var(--rd)}
+.hr{flex:none;width:62px;text-align:center;border:1px solid var(--c);border-radius:10px;padding:7px 4px;background:color-mix(in srgb,var(--c) 12%,transparent)}
+.hr b{display:block;font:700 18px/1.1 ui-monospace,monospace;color:var(--c)}
+.hr small{font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:.5px}
+.card .n{font-size:15px}
+.card .mo{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;margin:1px 0 6px}
+.card .mo span{font-weight:400;font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:.5px}
+.card .cm{margin-top:7px;font-size:12px;background:var(--s2);border-radius:8px;padding:6px 9px;color:var(--tx)}
+.card .bt{display:flex;gap:6px;flex:none}.card .bt .sin{opacity:.35}
+.dia{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.8px;margin:16px 2px 8px}
+.dia:first-child{margin-top:2px}.dia::after{content:'';flex:1;height:1px;background:var(--bd)}
+.dia i{font-style:normal;background:var(--s2);border:1px solid var(--bd);border-radius:99px;padding:0 8px;font-size:10px}
+.dia.hoy{color:var(--ac)}.dia.hoy i{border-color:var(--ac);color:var(--ac)}
+@media(max-width:560px){.card{flex-wrap:wrap}.card .i{flex-basis:calc(100% - 120px)}.card .bt{width:100%;justify-content:flex-end}}
 .chk{width:20px;height:20px;padding:0;flex:none}.chk.on{background:var(--gr);border-color:var(--gr)}
 .box{max-width:320px;margin:15vh auto;display:grid;gap:10px;padding:16px}
 .modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px;z-index:9}
@@ -39,7 +55,7 @@ button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ac)}
 <body>
 
 <form id="login" class="box">
-  <b>Entrevistas — Estaca Umacollo</b>
+  <b>Estaca Umacollo</b>
   <input id="lEmail" type="email" placeholder="Correo" required>
   <input id="lPass" type="password" placeholder="Contraseña" required>
   <button class="pri">Ingresar</button>
@@ -136,6 +152,15 @@ async function cargar() {
   render();
 }
 
+// ── Fechas legibles ──
+const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function tituloDia(f) {
+  const d = new Date(f + 'T12:00'), dif = Math.round((d - new Date(hoy() + 'T12:00')) / 864e5);
+  const rel = dif === 0 ? 'Hoy' : dif === 1 ? 'Mañana' : dif === -1 ? 'Ayer' : '';
+  return (rel ? rel + ' · ' : '') + `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`;
+}
+
 // ── Lista ──
 function render() {
   const f = $('fFecha').value, r = $('fRango').value, p = $('fPdte').value, q = $('fBuscar').value.toLowerCase(), est = $('fEstado').value, h = hoy();
@@ -149,18 +174,27 @@ function render() {
   const lista = base.filter(e => !est || (est === 'pend' ? e.estado !== 'Entrevistado' : e.estado === est))
     .sort((a, b) => r === 'pas' ? k(b).localeCompare(k(a)) : k(a).localeCompare(k(b)));
 
-  $('lista').innerHTML = lista.map(e => `
-    <div class="card ${CLS[e.estado] || ''} ${e.estado === 'Entrevistado' ? 'ok' : ''}">
-      <button class="chk ${e.estado === 'Entrevistado' ? 'on' : ''}" data-a="chk" data-id="${e.id}">${e.estado === 'Entrevistado' ? '✓' : ''}</button>
+  const porDia = {}; lista.forEach(e => porDia[e.fecha] = (porDia[e.fecha] || 0) + 1);
+  let ult = '';
+  $('lista').innerHTML = lista.map(e => {
+    const cab = e.fecha === ult ? '' : (ult = e.fecha, `<div class="dia ${e.fecha === h ? 'hoy' : ''}">${esc(tituloDia(e.fecha))}<i>${porDia[e.fecha]}</i></div>`);
+    return cab + `
+    <div class="card ${CLS[e.estado] || ''}">
+      <button class="chk ${e.estado === 'Entrevistado' ? 'on' : ''}" data-a="chk" data-id="${e.id}" title="Marcar como entrevistado">${e.estado === 'Entrevistado' ? '✓' : ''}</button>
+      <div class="hr"><b>${e.hora ? esc(e.hora) : '--:--'}</b><small>${e.hora ? 'hora' : 'sin hora'}</small></div>
       <div class="i">
         <div class="n">${esc(e.nombre)}</div>
-        <div class="m"><span>${ddmm(e.fecha)} ${esc(e.hora)}</span><span class="tag">${esc(e.barrio)}</span><span class="tag">${esc(e.entrevistador)}</span><span class="tag ${CLS[e.estado] || ''}">${esc(e.estado)}</span></div>
-        <div class="m">${esc(e.motivo)}</div>
-        ${e.comentarios ? `<div class="m">💬 ${esc(e.comentarios)}</div>` : ''}
+        <div class="mo"><span>Motivo</span>${esc(e.motivo || '—')}</div>
+        <div class="m"><span class="tag">${esc(e.barrio)}</span><span class="tag">${esc(e.entrevistador)}</span><span class="tag ${CLS[e.estado] || ''}">${esc(e.estado)}</span></div>
+        ${e.comentarios ? `<div class="cm">💬 ${esc(e.comentarios)}</div>` : ''}
       </div>
-      <button data-a="wa" data-id="${e.id}" title="Copiar mensaje" aria-label="Copiar mensaje">💬</button>
-      <button data-a="edit" data-id="${e.id}">✏️</button>
-    </div>`).join('') || '<p style="color:var(--mu);text-align:center;padding:30px">No hay entrevistas</p>';
+      <div class="bt">
+        <button data-a="tel" data-id="${e.id}" class="${e.telefono ? '' : 'sin'}" title="${e.telefono ? 'Copiar teléfono: ' + esc(e.telefono) : 'Sin teléfono registrado'}" aria-label="Copiar teléfono">📞</button>
+        <button data-a="wa" data-id="${e.id}" title="Copiar mensaje" aria-label="Copiar mensaje">💬</button>
+        <button data-a="edit" data-id="${e.id}" title="Editar">✏️</button>
+      </div>
+    </div>`;
+  }).join('') || '<p style="color:var(--mu);text-align:center;padding:30px">No hay entrevistas</p>';
 }
 ['fRango','fFecha','fPdte','fEstado'].forEach(id => $(id).onchange = render);
 $('fBuscar').oninput = render;
@@ -171,6 +205,7 @@ $('lista').onclick = async ev => {
   const e = data.find(x => x.id === b.dataset.id);
   if (b.dataset.a === 'edit') abrir(e);
   if (b.dataset.a === 'wa') mensaje(e);
+  if (b.dataset.a === 'tel') llamar(e);
   if (b.dataset.a === 'chk') {
     const estado = e.estado === 'Entrevistado' ? 'Pendiente' : 'Entrevistado';
     e.estado = estado; render();
@@ -224,14 +259,34 @@ async function copiar(txt) {
   catch { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select();
           const ok = document.execCommand('copy'); t.remove(); return ok; }
 }
+// Hermano / Hermana a partir del primer nombre (si no se puede saber, "Hermano(a)")
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-zñ]/g, '');
+const FEM = new Set(('carmen luz mercedes rosario miriam ruth noemi nohemi ester esther raquel abigail beatriz isabel mabel marisol dolores soledad pilar yaneth janet jenny jeny jenifer jennifer kathy katty betty mary nancy ingrid edith judith maribel rocio consuelo concepcion milagros sol flor belen ines liz lizbeth elizabeth shirley lesly leslie yuli yuly yesenia gladys maite ayde aide irma ady lourdes karen madeleine jocelyn joselin jhoselyn evelyn evelin marlene deysi daisy nelly nely thalia angie gaby vicky katherine kathleen wendy brenda carol sarai sary esperanza mayte jaqueline jackeline rossy rosy rosi lucy lupe guadalupe jazmin yoselin yadira yamile keily keyla cristel abril ariadne heidi nilda').split(' '));
+const MASC = new Set(('joshua josua luka elias matias tobias jonas isaias jeremias zacarias josias ananias bautista borja nikita moroni mahonri jeremy henry johnny jhony jhonny tony harry willy wily jimmy freddy eddy bobby ronny danny alexy yuri levi nephi noe rene jose jaime andre').split(' '));
+function tratamiento(nombre) {
+  const p = norm(nombre.trim().split(/\s+/)[0] || '');
+  if (MASC.has(p)) return 'Hermano';
+  if (FEM.has(p) || p === 'maria' || p === 'ma') return 'Hermana';
+  if (/a$/.test(p) || /(ette|isse|elle|ine|lyn|lynn|iz|th)$/.test(p)) return 'Hermana';
+  if (/o$/.test(p)) return 'Hermano';
+  if (/[iy]$/.test(p)) return 'Hermano(a)';          // terminación ambigua y nombre desconocido
+  return 'Hermano';                                    // Juan, Carlos, Samuel, José...
+}
+const titulo = s => s.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
+
 async function mensaje(e) {
   const hr = new Date().getHours();
-  const [saludo, ] = hr < 12 ? ['Buenos días'] : hr < 19 ? ['Buenas tardes'] : ['Buenas noches'];
-  const nom = e.nombre.trim().split(/\s+/);
-  const mujer = nom[0].toLowerCase().endsWith('a') || ['carmen','miriam','ruth','noemi','ester','raquel','abigail','beatriz','luz','mabel','marisol'].includes(nom[0].toLowerCase());
-  const dia = new Date(e.fecha + 'T12:00').toLocaleDateString('es-PE', { weekday: 'long' });
-  const msg = `${saludo} ${mujer ? 'Hermana' : 'Hermano'} ${nom.slice(0, 2).join(' ')}, el día ${dia} tendrá una entrevista en la estaca${e.hora ? ' a las ' + e.hora : ''}, me confirma si podrá asistir`;
+  const saludo = hr < 12 ? 'Buenos días' : hr < 19 ? 'Buenas tardes' : 'Buenas noches';
+  const nom = titulo(e.nombre.trim().split(/\s+/).slice(0, 2).join(' '));
+  const cuando = e.fecha === hoy() ? 'hoy' : 'el día ' + DIAS[new Date(e.fecha + 'T12:00').getDay()];
+  const msg = `${saludo} ${tratamiento(e.nombre)} ${nom}, ${cuando} tendrá una entrevista en la estaca${e.hora ? ' a las ' + e.hora : ''}, me confirma si podrá asistir`;
   toast(await copiar(msg) ? '✓ Mensaje copiado' : '⚠ No se pudo copiar');
+}
+
+async function llamar(e) {
+  const tel = (e.telefono || '').trim();
+  if (!tel) return toast('⚠ ' + e.nombre.split(' ')[0] + ' no tiene teléfono registrado');
+  toast(await copiar(tel) ? '📞 Número copiado: ' + tel : '⚠ No se pudo copiar');
 }
 
 window.addEventListener('hashchange', () => location.reload());
