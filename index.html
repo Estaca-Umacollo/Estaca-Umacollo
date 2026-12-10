@@ -195,8 +195,8 @@ function render() {
         ${e.comentarios && nota?.id !== e.id ? `<div class="cm">💬 ${esc(e.comentarios)}</div>` : ''}
       </div>
       <div class="bt">
-        <button data-a="tel" data-id="${e.id}" title="Copiar número o mensaje" aria-label="Copiar número o mensaje" aria-expanded="${telAbierto === e.id}">📞</button>
         <button data-a="nota" data-id="${e.id}" title="Comentario" aria-label="Escribir comentario">💬</button>
+        <button data-a="tel" data-id="${e.id}" title="Copiar número o mensaje" aria-label="Copiar número o mensaje" aria-expanded="${telAbierto === e.id}">📞</button>
         <button data-a="edit" data-id="${e.id}" title="Editar">✏️</button>
       </div>
       ${telAbierto === e.id ? `<div class="op">
