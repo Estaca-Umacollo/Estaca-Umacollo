@@ -21,7 +21,9 @@ button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ac)}
 .stat b{display:block;font-size:26px;font-family:monospace}.stat span{font-size:10px;color:var(--mu);text-transform:uppercase}
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.filters>*{flex:1 1 130px}
 .card{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
-.card{border-left-width:4px}
+.card{border-left-width:4px;flex-wrap:wrap}
+.op,.nota{flex-basis:100%;display:flex;gap:6px;justify-content:flex-end}.nota{flex-wrap:wrap}.nota textarea{width:100%;resize:vertical}
+.op .num{background:var(--gr);border-color:var(--gr);color:#0b0f14}.op .num:disabled{opacity:.35;cursor:default}
 .card.st-ok{border-left-color:var(--gr)}.card.st-pen{border-left-color:var(--wa)}.card.st-con{border-left-color:var(--ac)}.card.st-no{border-left-color:var(--rd)}
 .tag.st-ok{color:var(--gr);border-color:var(--gr);background:#34c06a1a}.tag.st-pen{color:var(--wa);border-color:var(--wa);background:#e8a0201a}
 .tag.st-con{color:var(--ac);border-color:var(--ac);background:#4f8ef71a}.tag.st-no{color:var(--rd);border-color:var(--rd);background:#e8504a1a}.card .i{flex:1;min-width:0}.card .n{font-weight:600;margin-bottom:3px}
@@ -127,7 +129,7 @@ const ddmm = s => s.split('-').reverse().join('/');
 const opts = (arr, first) => (first ? `<option value="">${first}</option>` : '') + arr.map(x => `<option>${x}</option>`).join('');
 
 const sb = APP.sb;   // conexión compartida (configurada en app.js)
-let data = [], toastT;
+let data = [], toastT, telAbierto = null, nota = null;
 
 function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2500); }
 
@@ -164,6 +166,7 @@ function tituloDia(f) {
 
 // ── Lista ──
 function render() {
+  const escribiendo = document.activeElement?.id === 'nTxt' && [document.activeElement.selectionStart, document.activeElement.selectionEnd];
   const f = $('fFecha').value, r = $('fRango').value, p = $('fPdte').value, q = $('fBuscar').value.toLowerCase(), est = $('fEstado').value, h = hoy();
   const base = data.filter(e =>
     (!f || e.fecha === f) && (f || r === 'todas' || (r === 'prox' ? e.fecha >= h : e.fecha < h)) &&
@@ -189,15 +192,25 @@ function render() {
           <div class="mo"><span>Motivo</span>${esc(e.motivo || '—')}</div>
         </div>
         <div class="m"><span class="tag">${esc(e.barrio)}</span><span class="tag">${esc(e.entrevistador)}</span><span class="tag ${CLS[e.estado] || ''}">${esc(e.estado)}</span></div>
-        ${e.comentarios ? `<div class="cm">💬 ${esc(e.comentarios)}</div>` : ''}
+        ${e.comentarios && nota?.id !== e.id ? `<div class="cm">💬 ${esc(e.comentarios)}</div>` : ''}
       </div>
       <div class="bt">
-        <button data-a="tel" data-id="${e.id}" class="${e.telefono ? '' : 'sin'}" title="${e.telefono ? 'Copiar teléfono: ' + esc(e.telefono) : 'Sin teléfono registrado'}" aria-label="Copiar teléfono">📞</button>
-        <button data-a="wa" data-id="${e.id}" title="Copiar mensaje" aria-label="Copiar mensaje">💬</button>
+        <button data-a="tel" data-id="${e.id}" title="Copiar número o mensaje" aria-label="Copiar número o mensaje" aria-expanded="${telAbierto === e.id}">📞</button>
+        <button data-a="nota" data-id="${e.id}" title="Comentario" aria-label="Escribir comentario">💬</button>
         <button data-a="edit" data-id="${e.id}" title="Editar">✏️</button>
       </div>
+      ${telAbierto === e.id ? `<div class="op">
+        <button class="num" data-a="num" data-id="${e.id}" ${e.telefono ? '' : 'disabled'}>📞 ${e.telefono ? 'Copiar número' : 'Sin número'}</button>
+        <button data-a="msg" data-id="${e.id}">✉️ Copiar mensaje</button>
+      </div>` : ''}
+      ${nota?.id === e.id ? `<div class="nota">
+        <textarea id="nTxt" rows="2" placeholder="Escribe un comentario...">${esc(nota.txt)}</textarea>
+        <button data-a="cancelar" data-id="${e.id}">Cancelar</button>
+        <button class="pri" data-a="guardar" data-id="${e.id}">Guardar</button>
+      </div>` : ''}
     </div>`;
   }).join('') || '<p style="color:var(--mu);text-align:center;padding:30px">No hay entrevistas</p>';
+  if (escribiendo && $('nTxt')) { $('nTxt').focus(); $('nTxt').setSelectionRange(...escribiendo); }
 }
 ['fRango','fFecha','fPdte','fEstado'].forEach(id => $(id).onchange = render);
 $('fBuscar').oninput = render;
@@ -207,8 +220,23 @@ $('lista').onclick = async ev => {
   const b = ev.target.closest('[data-a]'); if (!b) return;
   const e = data.find(x => x.id === b.dataset.id);
   if (b.dataset.a === 'edit') abrir(e);
-  if (b.dataset.a === 'wa') mensaje(e);
-  if (b.dataset.a === 'tel') llamar(e);
+  if (b.dataset.a === 'tel') { telAbierto = telAbierto === e.id ? null : e.id; render(); }
+  if (b.dataset.a === 'num') llamar(e);
+  if (b.dataset.a === 'msg') mensaje(e);
+  if (b.dataset.a === 'nota') {
+    nota = nota?.id === e.id ? null : { id: e.id, txt: e.comentarios || '' };
+    render();
+    $('nTxt')?.focus();
+  }
+  if (b.dataset.a === 'cancelar') { nota = null; render(); }
+  if (b.dataset.a === 'guardar') {
+    const actual = nota, comentarios = actual.txt.trim();
+    b.disabled = true;
+    const { error } = await sb.from('entrevistas').update({ comentarios }).eq('id', e.id);
+    if (error) { b.disabled = false; return toast('Error: ' + error.message); }
+    if (nota === actual) nota = null;
+    toast('✓ Comentario guardado'); cargar();
+  }
   if (b.dataset.a === 'chk') {
     const estado = e.estado === 'Entrevistado' ? 'Pendiente' : 'Entrevistado';
     e.estado = estado; render();
@@ -216,6 +244,8 @@ $('lista').onclick = async ev => {
     if (error) { toast('Error: ' + error.message); cargar(); }
   }
 };
+
+$('lista').oninput = ev => { if (ev.target.id === 'nTxt') nota.txt = ev.target.value; };
 
 // ── Modal (nueva / editar) ──
 $('mBarrio').innerHTML = opts(BARRIOS, 'Seleccionar'); $('mPdte').innerHTML = opts(PDTES, 'Seleccionar');
