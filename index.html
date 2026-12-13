@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estaca Umacollo</title>
-<link rel="stylesheet" href="app.css?v=6">
+<link rel="stylesheet" href="app.css?v=7">
 <style>
 :root{--bg:#0b0f14;--s1:#111720;--s2:#181f2b;--bd:#252e3d;--tx:#e2eaf5;--mu:#6b7a94;--ac:#4f8ef7;--gr:#34c06a;--wa:#e8a020;--rd:#e8504a}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -59,7 +59,7 @@ button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ac)}
 
 <form id="login" class="box">
   <b>Estaca Umacollo</b>
-  <input id="lEmail" type="email" placeholder="Correo" required>
+  <input id="lEmail" type="text" placeholder="Usuario o correo" autocapitalize="none" autocomplete="username" required>
   <input id="lPass" type="password" placeholder="Contraseña" required>
   <button class="pri">Ingresar</button>
 </form>
@@ -115,7 +115,7 @@ button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ac)}
 <div id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <script>
 const ESTADOS = ['Pendiente','Confirmo','Entrevistado','No asistira'];
 const CLS = { 'Entrevistado': 'st-ok', 'Pendiente': 'st-pen', 'Confirmo': 'st-con', 'No asistira': 'st-no' };
@@ -134,15 +134,25 @@ let data = [], toastT, telAbierto = null, nota = null;
 function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2500); }
 
 // ── Sesión ──
+// Se puede escribir solo el usuario (ej. "comunicaciones"): se completa con el dominio de los usuarios internos.
+const DOMINIO_USUARIOS = 'umacollo.app';
+const correo = v => { v = v.trim(); return v.includes('@') ? v : v.toLowerCase() + '@' + DOMINIO_USUARIOS; };
 $('login').onsubmit = async ev => {
   ev.preventDefault();
-  const { error } = await sb.auth.signInWithPassword({ email: $('lEmail').value, password: $('lPass').value });
+  const { error } = await sb.auth.signInWithPassword({ email: correo($('lEmail').value), password: $('lPass').value });
   if (error) toast('Correo o contraseña incorrectos'); else entrar();
 };
 
 async function entrar() {
+  // Apertura personalizada: la primera vez en la sesión va a la página que le corresponde al usuario
+  const p = await APP.perfil();
+  let primera = false;
+  try { primera = !sessionStorage.getItem('inicioHecho'); sessionStorage.setItem('inicioHecho', '1'); } catch (e) {}
+  const dest = APP.destino(p, primera);
+  if (dest && dest !== 'index.html') return location.replace(dest);
   $('login').hidden = true; $('app').hidden = false;
   APP.mount('entrevistas');
+  if (p?.pdte && PDTES.includes(p.pdte)) $('fPdte').value = p.pdte;   // los presidentes abren con sus propias entrevistas
   await cargar();
   if (location.hash === '#revisar') { $('fRango').value = 'pas'; $('fEstado').value = 'pend'; render(); }
   sb.channel('entrevistas').on('postgres_changes', { event: '*', schema: 'public', table: 'entrevistas' }, cargar).subscribe();

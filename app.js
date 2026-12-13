@@ -38,7 +38,7 @@ const APP = (() => {
     a.innerHTML = `
       <div class="sb-top"><div class="sb-brand"><img src="logo-u.png" alt="" class="logo-u" style="height:30px;width:auto"><div><b>Estaca Umacollo</b><small>Panel de gestión</small></div></div><button id="sbToggle" aria-label="Mostrar u ocultar menú" title="Mostrar u ocultar menú">☰</button></div>
       <a id="notif" class="notif" href="index.html#revisar" hidden></a>
-      <nav>${PAGES.map(p => `<a href="${p[1]}" class="${p[0] === active ? 'on' : ''}">
+      <nav style="visibility:hidden">${PAGES.map(p => `<a href="${p[1]}" data-p="${p[0]}" class="${p[0] === active ? 'on' : ''}">
         <span>${p[2]}</span><em>${p[3]}</em><i class="bdg" id="bdg-${p[0]}" hidden></i></a>`).join('')}</nav>
       <button id="sbSalir">Salir</button>`;
     document.body.prepend(a);
@@ -50,13 +50,47 @@ const APP = (() => {
       const min = document.body.classList.toggle('side-min');
       try { localStorage.setItem('sideMin', min ? '1' : '0'); } catch (e) {}
     };
-    document.getElementById('sbSalir').onclick = async () => { await sb.auth.signOut(); location.href = 'index.html'; };
-    notificar();
+    document.getElementById('sbSalir').onclick = async () => { try { sessionStorage.removeItem('inicioHecho'); } catch (e) {} await sb.auth.signOut(); location.href = 'index.html'; };
+    perfil().then(p => {
+      const lim = LIMITE[p?.rol];
+      if (lim) {
+        a.querySelectorAll('nav a').forEach(x => { if (!lim.includes(x.dataset.p)) x.remove(); });
+        document.getElementById('notif')?.remove();
+        if (!lim.includes(active)) return location.replace(archivo(lim.includes(p.inicio) ? p.inicio : lim[0]));
+      }
+      a.querySelector('nav').style.visibility = '';
+      notificar(!!lim);
+    });
+  }
+
+  // ── Perfil del usuario: rol, página de inicio y presidente asignado (se consulta una vez) ──
+  // Roles con acceso limitado: solo ven estas pestañas (y solo lectura donde la base de datos lo exige).
+  const LIMITE = { comunicaciones: ['misioneros', 'calendario'] };
+  const archivo = k => PAGES.find(x => x[0] === k)?.[1];
+  let _perfil;
+  async function perfil() {
+    if (_perfil === undefined) {
+      try {
+        let r = await sb.from('perfiles').select('rol,inicio,pdte').maybeSingle();
+        if (r.error) r = await sb.from('perfiles').select('rol').maybeSingle();   // por si aún no se ejecutó el SQL nuevo
+        _perfil = r.data || null;
+      } catch (e) { _perfil = null; }
+    }
+    return _perfil;
+  }
+  // A qué página enviar al usuario (null = quedarse en Entrevistas).
+  // "apertura" = primera carga de la sesión: ahí se aplica la página de inicio personalizada.
+  function destino(p, apertura) {
+    const lim = LIMITE[p?.rol];
+    if (lim && !lim.includes('entrevistas')) return archivo(lim.includes(p.inicio) ? p.inicio : lim[0]);
+    if (apertura && p?.inicio && p.inicio !== 'entrevistas') return archivo(p.inicio) || null;
+    return null;
   }
 
   // Avisos: entrevistas pasadas sin marcar como realizadas, y pendientes de hoy.
-  async function notificar() {
+  async function notificar(limitado) {
     avisarMisioneros();
+    if (limitado) return;
     try {
       const h = hoy();
       const [p, t] = await Promise.all([
@@ -109,5 +143,5 @@ const APP = (() => {
     };
   }
 
-  return { sb, mount, hoy, esSecretario, unaVez };
+  return { sb, mount, hoy, esSecretario, unaVez, perfil, destino };
 })();
