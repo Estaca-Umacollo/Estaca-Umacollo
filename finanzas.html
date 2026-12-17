@@ -7,281 +7,275 @@
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css?v=7">
 <style>
-:root{--azul:#16324f;--fondo:#eef2f5;--hoja:#fff;--tinta:#17212b;--gris:#5b6875;--linea:#d9e0e7;--verde:#1f7a55;--ambar:#8a5200;--rojo:#b3362b}
-*{box-sizing:border-box}
-body{margin:0;background:var(--fondo);color:var(--tinta);font:14px 'Public Sans',system-ui,sans-serif;min-height:100vh}
-#side{color:var(--tx);font-family:system-ui,sans-serif}
-.ancho{max-width:960px;margin:auto}
-.fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-header{background:var(--azul);color:#fff;padding:20px 16px 72px}
-h1{font-size:19px;margin:0}h2{font-size:16px;margin:0 0 12px}
-header p{margin:2px 0 0;opacity:.75}
-button,input,select,textarea{font:inherit;font-size:14px;border-radius:8px;border:1px solid var(--linea);padding:10px 12px;background:var(--hoja);color:var(--tinta)}
-button{cursor:pointer;font-weight:600}
-button:disabled{opacity:.6;cursor:wait}
-:focus-visible{outline:3px solid #6aa6e8;outline-offset:2px}
-.primario{background:var(--azul);border-color:var(--azul);color:#fff}
-header .primario{background:#fff;color:var(--azul)}
-main{max-width:960px;margin:-52px auto 0;padding:0 16px 40px}
-.caja{background:var(--hoja);border:1px solid var(--linea);border-radius:12px;padding:18px;margin-bottom:14px}
-.saldo{font-size:40px;font-weight:700;color:var(--verde);font-variant-numeric:tabular-nums}
-.saldo.neg{color:var(--rojo)}
-.gris{color:var(--gris)}
-.barra{height:10px;background:var(--fondo);border-radius:9px;overflow:hidden;margin:10px 0}
-.barra div{height:100%;width:0;background:var(--azul);transition:width .4s}
-.tabs{display:flex;gap:6px;margin-bottom:14px}
-.tabs button.act{background:var(--azul);color:#fff}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--linea)}
-th{color:var(--gris);font-weight:600}
-.num{text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
-.estado{padding:5px 10px;font-size:12px;border-radius:20px;color:var(--verde);border-color:currentColor}
-.estado:disabled{opacity:1;cursor:default}
-.estado.pen{color:var(--ambar);background:#fff4df}
-.edit{padding:5px 9px}
-.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-label{display:block;font-weight:600;margin-bottom:12px}
-label input,label select,label textarea{display:block;width:100%;margin-top:4px;font-weight:400}
-label.check{display:flex;gap:8px;align-items:center}
-label.check input{width:auto;margin:0}
-dialog{border:0;border-radius:14px;padding:22px;width:min(420px,94vw);color:var(--tinta)}
-dialog::backdrop{background:rgba(10,25,40,.6)}
-#aviso{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:12px 18px;border-radius:8px;display:none;max-width:92vw;z-index:50}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:14px system-ui,sans-serif;min-height:100vh}
 [hidden]{display:none!important}
-@media(min-width:721px){#aviso{bottom:20px}}
-@media(max-width:600px){
- thead{display:none}
- tr{display:grid;grid-template-columns:1fr auto;padding:8px 0;border-bottom:1px solid var(--linea)}
- td{border:0;padding:3px 0}
- .saldo{font-size:32px}
-}
+header{background:var(--s1);border-bottom:1px solid var(--bd);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:5}
+header b{font-size:14px}
+main{max-width:1000px;margin:0 auto;padding:16px 12px 80px}
+button,input,select,textarea{font:inherit;color:var(--tx);background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;color-scheme:dark}
+button{cursor:pointer;font-weight:600}button:hover:not(:disabled){border-color:var(--ac)}button:disabled{opacity:.55;cursor:default}
+.pri{background:var(--ac);color:#0b0f14;border-color:var(--ac)}.dan{color:var(--rd)}
+.acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.solo{font-size:11px;color:var(--mu);border:1px solid var(--bd);border-radius:99px;padding:3px 10px}
+.caja{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:12px}
+.gris{color:var(--mu)}
+.saldo{font:700 34px/1.1 ui-monospace,monospace;color:var(--gr);margin:4px 0 2px}.saldo.neg{color:var(--rd)}
+.barra{height:6px;background:var(--s2);border-radius:99px;overflow:hidden;margin:10px 0}
+.barra div{height:100%;width:0;background:linear-gradient(90deg,var(--gr),var(--ac));transition:.5s}
+.fila{display:flex;gap:6px 12px;justify-content:space-between;flex-wrap:wrap;font-size:12px;color:var(--mu)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:0 1 auto;padding:9px 14px}
+.tabs button.act{background:#0f2248;border-color:var(--ac);color:var(--ac)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.filters>*{flex:1 1 130px}
+.tw{background:var(--s1);border:1px solid var(--bd);border-radius:10px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{padding:10px 12px;font-size:10px;color:var(--mu);text-transform:uppercase;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--bd);vertical-align:middle}tr:last-child td{border-bottom:0}
+.num{text-align:right;font-weight:700;white-space:nowrap;font-family:ui-monospace,monospace}th.num{font-family:inherit}
+.tag{border-radius:99px;padding:3px 10px;font-size:10px;font-weight:700;border:1px solid var(--bd);white-space:nowrap;background:transparent}
+.ok{color:var(--gr);border-color:#1a5c2e}.pen{color:var(--wa);border-color:#6b4a00;background:#e8a0201a}
+button.tag.fijo{cursor:default}button.tag.fijo:hover{border-color:inherit}
+.vacio{text-align:center;color:var(--mu);padding:24px}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.caja h2{font-size:15px;margin-bottom:10px}.caja p{font-size:12px;margin-bottom:10px}
+.dos label,.modal label{display:grid;gap:3px;font-size:10px;color:var(--mu);text-transform:uppercase;margin-bottom:8px}
+.dos button.pri{width:100%}
+.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px;z-index:50}
+.modal form{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:16px;width:100%;max-width:440px;max-height:92vh;overflow:auto;display:grid;gap:4px}
+.modal form>b{margin-bottom:6px}
+.chk{display:flex!important;align-items:center;gap:8px;text-transform:none!important;font-size:12px!important;color:var(--wa)!important}
+.row{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:6px}
+#err{font-size:12px;color:var(--rd);min-height:16px}
+#toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--s1);border:1px solid var(--bd);padding:8px 16px;border-radius:99px;z-index:60;max-width:92vw}
+@media(min-width:721px){#toast{bottom:20px}}
 </style>
 </head>
 <body>
-<header><div class="ancho fila">
- <div><h1>Estaca Umacollo</h1><p id="hoja">Cargando…</p></div>
- <button class="primario" id="bNuevo" hidden>Registrar gasto</button>
-</div></header>
+<header>
+  <div style="display:flex;align-items:center"><img src="logo-u.png" alt="" class="hdr-logo" style="height:24px;width:auto"><b>Finanzas <span id="hoja"></span></b></div>
+  <div class="acts"><span class="solo" id="rolTag" hidden>👁 Solo lectura</span><button class="pri" id="bReg" onclick="abrir()" hidden>＋ Gasto</button></div>
+</header>
 <main>
- <section class="caja" aria-live="polite">
-  <div class="gris">Saldo disponible</div>
-  <div class="saldo" id="kSal">S/ —</div>
-  <div class="barra"><div id="kBar"></div></div>
-  <div class="fila gris"><span id="kEje"></span><span id="kPre"></span></div>
- </section>
- <div class="tabs">
-  <button id="nGastos" class="act">Gastos</button>
-  <button id="nAjustes" hidden>Presupuestos y año</button>
- </div>
+  <section class="caja" aria-live="polite">
+    <div class="gris" style="font-size:11px;text-transform:uppercase">Saldo disponible</div>
+    <div class="saldo" id="kSal">S/ —</div>
+    <div class="barra"><div id="kBar"></div></div>
+    <div class="fila"><span id="kEje"></span><span id="kPre"></span></div>
+  </section>
 
- <section id="gastos" class="caja">
-  <div class="fila" style="justify-content:flex-start">
-   <select id="rAnio" aria-label="Año"></select>
-   <select id="rOrg" class="org" aria-label="Organización"></select>
-   <select id="rTri" class="tri" aria-label="Trimestre"></select>
-   <button id="bWsp">Copiar para WhatsApp</button>
+  <div class="tabs">
+    <button id="nGastos" class="act" onclick="ver('gastos')">Gastos</button>
+    <button id="nAjustes" onclick="ver('ajustes')" hidden>Presupuestos y año</button>
   </div>
-  <table>
-   <thead><tr><th>Fecha</th><th class="num">Monto</th><th>Propósito</th><th>Pagado a</th><th>Boleta</th><th></th></tr></thead>
-   <tbody id="tbody"></tbody>
-  </table>
-  <p id="vacio" class="gris"></p>
- </section>
 
- <div id="ajustes" class="dos" hidden>
-  <form class="caja" id="fPre">
-   <h2>Asignar presupuesto</h2>
-   <label>Año<input type="number" id="pAnio" min="2020" max="2100" required></label>
-   <label>Organización<select id="pOrg" class="org"></select></label>
-   <label>Trimestre<select id="pTri" class="tri"></select></label>
-   <label>Monto (S/)<input type="number" id="pMonto" step="0.01" min="0" required></label>
-   <button class="primario">Guardar presupuesto</button>
-  </form>
-  <form class="caja" id="fNuevo">
-   <h2>Iniciar nuevo año</h2>
-   <p class="gris">Crea los cuatro trimestres del año con presupuesto en cero.</p>
-   <label>Año<input type="number" id="anio" min="2020" max="2100" required></label>
-   <button class="primario">Crear año</button>
-  </form>
- </div>
+  <section id="gastos">
+    <div class="filters">
+      <select id="rAnio" aria-label="Año" onchange="render()"></select>
+      <select id="rOrg" class="org" aria-label="Organización" onchange="render()"></select>
+      <select id="rTri" class="tri" aria-label="Trimestre" onchange="render()"></select>
+      <button onclick="copiar()">📋 Copiar para WhatsApp</button>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>Fecha</th><th>Propósito</th><th>Pagado a</th><th class="num">Monto</th><th>Boleta</th><th></th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+  </section>
+
+  <div id="ajustes" class="dos" hidden>
+    <form class="caja" onsubmit="guardarPre(event)">
+      <h2>Asignar presupuesto</h2>
+      <label>Año<input type="number" id="pAnio" min="2000" max="2100" required></label>
+      <label>Organización<select id="pOrg" class="org"></select></label>
+      <label>Trimestre<select id="pTri" class="tri"></select></label>
+      <label>Monto (S/)<input type="number" id="pMonto" step="0.01" min="0" required></label>
+      <button class="pri" id="btnP">Guardar presupuesto</button>
+    </form>
+    <form class="caja" onsubmit="crearAnio(event)">
+      <h2>Iniciar nuevo año</h2>
+      <p class="gris">Deja listo el año con los cuatro trimestres de cada organización en S/ 0.00, para asignar los presupuestos.</p>
+      <label>Año<input type="number" id="anio" min="2000" max="2100" required></label>
+      <button class="pri" id="btnA">Crear año</button>
+    </form>
+  </div>
 </main>
 
-<dialog id="modal">
- <form id="fGasto">
-  <h2 id="gTitulo">Registrar gasto</h2>
-  <input type="hidden" id="gId">
-  <label>Fecha<input type="date" id="fecha"></label>
-  <label>Organización<select id="org" class="org"></select></label>
-  <label>Monto (S/)<input type="number" id="monto" step="0.01" min="0.01" inputmode="decimal" required></label>
-  <label>Pagado a<input id="pagado" list="nombres"><datalist id="nombres"></datalist></label>
-  <label>Propósito<textarea id="prop" rows="2" required></textarea></label>
-  <label class="check"><input type="checkbox" id="sinBoleta">Falta la boleta</label>
-  <div class="fila">
-   <button type="button" id="gDel" style="color:var(--rojo)">Eliminar</button>
-   <span style="display:flex;gap:10px">
-    <button type="button" id="gCan">Cancelar</button>
-    <button class="primario">Guardar gasto</button>
-   </span>
-  </div>
- </form>
-</dialog>
-<div id="aviso" role="status"></div>
+<div class="modal" id="modal" hidden>
+  <form id="fGasto" onsubmit="guardar(event)">
+    <b id="gTitulo">Registrar gasto</b>
+    <input type="hidden" id="gId">
+    <label>Fecha<input type="date" id="fecha"></label>
+    <label>Organización<select id="org" class="org"></select></label>
+    <label>Monto (S/)<input type="number" id="monto" step="0.01" min="0.01" inputmode="decimal" required></label>
+    <label>Pagado a<input id="pagado" list="nombres" required autocomplete="off"><datalist id="nombres"></datalist></label>
+    <label>Propósito<textarea id="prop" rows="2" required></textarea></label>
+    <label class="chk"><input type="checkbox" id="sinBoleta"> Pendiente de regularizar boleta (*)</label>
+    <div id="err" role="alert"></div>
+    <div class="row">
+      <button type="button" class="dan" id="gDel" style="margin-right:auto" onclick="eliminar()">🗑 Eliminar</button>
+      <button type="button" onclick="cerrar()">Cancelar</button>
+      <button class="pri" id="btnG">Guardar</button>
+    </div>
+  </form>
+</div>
+<div id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
 <script src="app.js?v=7"></script>
 <script>
-const sb = APP.sb, $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ORGS = [['JAS','JAS'],['HH.JJ.','HH.JJ.'],['MM.JJ.','MM.JJ.'],['Primaria','Primaria'],['MISCELANEO','Misceláneo']];
-const PERS = [['1','1er trimestre'],['2','2do trimestre'],['1Y2','1er y 2do trimestre'],['3','3er trimestre'],['4','4to trimestre']];
-const money = n => 'S/ ' + Number(n).toFixed(2);
-const ddmm = s => s.split('-').reverse().join('/');
-const perDe = f => String(Math.floor((+f.slice(5, 7) - 1) / 3) + 1);
-const opciones = (clase, lista) => document.querySelectorAll('.' + clase).forEach(s => lista.forEach(([v, t]) => s.add(new Option(t, v))));
-let gastos = [], pres = [], anios = [], esSec = false, reloj;
+var sb = APP.sb, gastos = [], pres = [], esSec = false, reloj, textoWsp = '';
+function cerrar(){$('modal').hidden=true}
+function $(id){return document.getElementById(id)}
+function esc(t){var d=document.createElement('div');d.textContent=t==null?'':t;return d.innerHTML}
+function avisar(t){var a=$('toast');a.textContent=t;a.hidden=false;clearTimeout(reloj);reloj=setTimeout(function(){a.hidden=true},3500)}
+function s(n){return 'S/ '+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function ddmm(f){return f?f.split('-').reverse().join('/'):''}
+function perDe(f){return String(Math.floor((+f.slice(5,7)-1)/3)+1)}
+function hoy(){var d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+var ORGS=[['JAS','JAS'],['HH.JJ.','HH.JJ.'],['MM.JJ.','MM.JJ.'],['Primaria','Primaria'],['MISCELANEO','Misceláneo']];
+var TRIS=[['1','1er trimestre'],['2','2do trimestre'],['1Y2','1er y 2do trimestre'],['3','3er trimestre'],['4','4to trimestre']];
+function opciones(clase,lista){document.querySelectorAll('.'+clase).forEach(function(x){lista.forEach(function(o){x.add(new Option(o[1],o[0]))})})}
+opciones('org',ORGS);opciones('tri',TRIS);
+function errTxt(e){return /row-level security|permission/i.test(e.message)?'Solo los secretarios pueden modificar':'No se pudo completar: '+e.message}
 
-function avisar(t) { const a = $('aviso'); a.textContent = t; a.style.display = 'block'; clearTimeout(reloj); reloj = setTimeout(() => a.style.display = 'none', 4000); }
-const errTxt = e => /row-level security|permission/i.test(e.message) ? 'Solo los secretarios pueden modificar' : 'No se pudo completar: ' + e.message;
-
-opciones('org', ORGS); opciones('tri', PERS);
-
-sb.auth.getSession().then(async ({ data: { session } }) => {
-  if (!session) return location.href = 'index.html';
-  APP.mount('finanzas');
-  esSec = await APP.esSecretario();
-  $('bNuevo').hidden = $('nAjustes').hidden = !esSec;
-  await cargar(true);
-  ['finanzas_gastos', 'finanzas_presupuestos'].forEach(t =>
-    sb.channel(t).on('postgres_changes', { event: '*', schema: 'public', table: t }, () => cargar()).subscribe());
+sb.auth.getSession().then(async function(r){
+ if(!r.data.session){location.href='index.html';return}
+ APP.mount('finanzas');
+ // El rol solo decide qué botones se ven; la protección real la hace la base de datos.
+ esSec=await APP.esSecretario();
+ $('bReg').hidden=!esSec;$('nAjustes').hidden=!esSec;$('rolTag').hidden=esSec;
+ await cargar(true);
+ ['finanzas_gastos','finanzas_presupuestos'].forEach(function(t){
+  sb.channel(t).on('postgres_changes',{event:'*',schema:'public',table:t},function(){cargar()}).subscribe();
+ });
 });
 
-async function cargar(inicio) {
-  const [g, p] = await Promise.all([sb.from('finanzas_gastos').select('*').order('fecha'), sb.from('finanzas_presupuestos').select('*')]);
-  if (g.error || p.error) return avisar('No se pudo cargar: ' + (g.error || p.error).message);
-  gastos = g.data; pres = p.data;
-  const actual = $('rAnio').value;
-  anios = [...new Set([...gastos.map(x => x.anio), ...pres.map(x => x.anio), new Date().getFullYear()])].sort((a, b) => b - a);
-  $('rAnio').innerHTML = anios.map(a => `<option>${a}</option>`).join('');
-  $('rAnio').value = actual || anios[0];
-  if (inicio) {
-    const q = String(Math.floor(new Date().getMonth() / 3) + 1);
-    const a = +$('rAnio').value, hay = k => pres.some(x => x.anio === a && x.periodo === k);
-    $('rTri').value = (q === '1' || q === '2') && hay('1Y2') && !hay(q) ? '1Y2' : q;
-  }
-  $('nombres').innerHTML = [...new Set(gastos.map(x => x.pagado_a).filter(Boolean))].sort().map(n => `<option value="${esc(n)}">`).join('');
-  render();
+function ver(id){
+ ['gastos','ajustes'].forEach(function(x){$(x).hidden=x!==id});
+ $('nGastos').className=id==='gastos'?'act':'';$('nAjustes').className=id==='ajustes'?'act':'';
 }
 
-function datos() {
-  const a = +$('rAnio').value, o = $('rOrg').value, p = $('rTri').value, ps = p === '1Y2' ? ['1', '2'] : [p];
-  const lista = gastos.filter(g => g.anio === a && g.organizacion === o && ps.includes(g.periodo));
-  const bud = k => pres.filter(x => x.anio === a && x.organizacion === o && x.periodo === k).reduce((s, x) => s + +x.monto, 0);
-  let pre = bud(p); if (!pre && (p === '1' || p === '2')) pre = bud('1Y2');
-  const eje = lista.reduce((s, g) => s + +g.monto, 0);
-  return { a, o, p, lista, pre, eje, sal: pre - eje, por: pre > 0 ? Math.round(eje / pre * 100) : 0 };
+async function cargar(primera){
+ var r=await Promise.all([sb.from('finanzas_gastos').select('*').order('fecha',{nullsFirst:false}),sb.from('finanzas_presupuestos').select('*')]);
+ if(r[0].error||r[1].error)return avisar('No se pudo cargar: '+(r[0].error||r[1].error).message);
+ gastos=r[0].data;pres=r[1].data;
+ var actual=$('rAnio').value;
+ var anios=[]; gastos.concat(pres).forEach(function(x){if(anios.indexOf(x.anio)<0)anios.push(x.anio)});
+ var ahora=new Date().getFullYear();if(anios.indexOf(ahora)<0)anios.push(ahora);
+ anios.sort(function(a,b){return b-a});
+ $('rAnio').innerHTML=anios.map(function(a){return '<option>'+a+'</option>'}).join('');
+ $('rAnio').value=actual&&anios.indexOf(+actual)>=0?actual:String(anios.indexOf(ahora)>=0?ahora:anios[0]);
+ if(primera){
+  var q=String(Math.floor(new Date().getMonth()/3)+1),y=+$('rAnio').value;
+  var junto=pres.some(function(x){return x.anio===y&&x.periodo==='1Y2'})&&!pres.some(function(x){return x.anio===y&&x.periodo===q});
+  $('rTri').value=$('pTri').value=(q==='1'||q==='2')&&junto?'1Y2':q;
+  $('pAnio').value=y;$('anio').value=anios[0]+1;
+ }
+ var nombres=[];gastos.forEach(function(g){if(g.pagado_a&&nombres.indexOf(g.pagado_a)<0)nombres.push(g.pagado_a)});
+ $('nombres').innerHTML='';nombres.sort().forEach(function(n){$('nombres').appendChild(new Option(n))});
+ render();
 }
 
-function render() {
-  const d = datos();
-  $('hoja').textContent = 'Finanzas ' + d.a;
-  $('kSal').textContent = money(d.sal); $('kSal').className = 'saldo' + (d.sal < 0 ? ' neg' : '');
-  $('kEje').textContent = 'Gastado ' + money(d.eje) + ' (' + d.por + '%)';
-  $('kPre').textContent = 'Presupuesto ' + money(d.pre);
-  $('kBar').style.width = Math.min(d.por, 100) + '%';
-  $('vacio').textContent = d.lista.length ? '' : 'No hay gastos en este periodo.' + (esSec ? ' Usa "Registrar gasto" para agregar uno.' : '');
-  $('tbody').innerHTML = d.lista.map(g => `<tr>
-    <td class="gris">${g.fecha ? ddmm(g.fecha) : 'Sin Fecha'}</td>
-    <td class="num">${money(g.monto)}</td>
-    <td>${esc(g.proposito)}</td>
-    <td class="gris">${esc(g.pagado_a) || 'No esp.'}</td>
-    <td><button class="estado${g.sin_boleta ? ' pen' : ''}" data-a="b" data-id="${g.id}" ${esSec ? '' : 'disabled'}>${g.sin_boleta ? 'Falta boleta' : 'Rendido'}</button></td>
-    <td>${esSec ? `<button class="edit" data-a="e" data-id="${g.id}" aria-label="Editar">✏️</button>` : ''}</td></tr>`).join('');
+function calcular(){
+ var a=+$('rAnio').value,o=$('rOrg').value,t=$('rTri').value,ps=t==='1Y2'?['1','2']:[t];
+ var lista=gastos.filter(function(g){return g.anio===a&&g.organizacion===o&&ps.indexOf(g.periodo)>=0});
+ function bud(k){return pres.filter(function(x){return x.anio===a&&x.organizacion===o&&x.periodo===k}).reduce(function(z,x){return z+ +x.monto},0)}
+ var pre=bud(t);if(!pre&&(t==='1'||t==='2'))pre=bud('1Y2');
+ var eje=lista.reduce(function(z,g){return z+ +g.monto},0);
+ return{a:a,o:o,t:t,lista:lista,pre:pre,eje:eje,sal:pre-eje};
 }
-['rAnio', 'rOrg', 'rTri'].forEach(id => $(id).onchange = render);
 
-$('tbody').onclick = async ev => {
-  const b = ev.target.closest('button[data-id]'); if (!b) return;
-  const g = gastos.find(x => x.id === b.dataset.id);
-  if (b.dataset.a === 'e') return abrir(g);
-  if (!confirm(g.sin_boleta ? '¿Marcar como rendido?' : '¿Marcar que falta la boleta?')) return;
-  b.disabled = true;
-  const { error } = await sb.from('finanzas_gastos').update({ sin_boleta: !g.sin_boleta }).eq('id', g.id);
-  if (error) { b.disabled = false; return avisar(errTxt(error)); }
-  cargar();
-};
-
-function ver(id) {
-  ['gastos', 'ajustes'].forEach(s => $(s).hidden = s !== id);
-  $('nGastos').className = id === 'gastos' ? 'act' : ''; $('nAjustes').className = id === 'ajustes' ? 'act' : '';
-  if (id === 'ajustes') { $('pAnio').value = $('rAnio').value; $('pOrg').value = $('rOrg').value; $('pTri').value = $('rTri').value; llenarPre(); }
+function render(){
+ var d=calcular(),porc=d.pre>0?Math.round(d.eje/d.pre*100):0,sel=$('rTri'),periodo=sel.options[sel.selectedIndex].text;
+ $('hoja').textContent=d.a;
+ $('kSal').textContent=s(d.sal);$('kSal').className='saldo'+(d.sal<0?' neg':'');
+ $('kEje').textContent='Gastado '+s(d.eje)+' ('+porc+'%)';$('kPre').textContent='Presupuesto '+s(d.pre);
+ $('kBar').style.width=Math.min(porc,100)+'%';
+  $('tbody').innerHTML='';
+ textoWsp='*Reporte financiero - Estaca Umacollo*\n'+ORGS.filter(function(x){return x[0]===d.o})[0][1]+' | '+periodo+' '+d.a+'\nPresupuesto: '+s(d.pre)+'\nGastado: '+s(d.eje)+' ('+porc+'%)\nSaldo: '+s(d.sal)+'\n\n';
+ d.lista.forEach(function(g){
+  var tr=$('tbody').insertRow();
+  tr.innerHTML='<td class="gris" style="white-space:nowrap">'+(g.fecha?ddmm(g.fecha):'<span class="tag pen">Sin fecha</span>')+'</td><td><b>'+esc(g.proposito)+'</b></td><td class="gris">'+(esc(g.pagado_a)||'—')+'</td><td class="num">'+s(g.monto)+'</td>'+
+   '<td><button class="tag '+(g.sin_boleta?'pen':'ok')+(esSec?'':' fijo')+'">'+(g.sin_boleta?'SIN BOLETA':'RENDIDO')+'</button></td>'+
+   '<td>'+(esSec?'<button aria-label="Editar" title="Editar">✏️</button>':'')+'</td>';
+  var b=tr.querySelectorAll('button');
+  if(esSec){
+   b[0].onclick=async function(){
+    if(!confirm(g.sin_boleta?'¿Marcar como rendido?':'¿Marcar que falta la boleta?'))return;
+    this.disabled=true;
+    var e=(await sb.from('finanzas_gastos').update({sin_boleta:!g.sin_boleta}).eq('id',g.id)).error;
+    if(e){this.disabled=false;avisar(errTxt(e))}else cargar();
+   };
+   b[1].onclick=function(){abrir(g)};
+  } else b[0].disabled=true;
+  textoWsp+='• '+(g.fecha?ddmm(g.fecha):'Sin fecha')+' | '+s(g.monto)+' - '+g.proposito+(g.sin_boleta?' (falta boleta)':'')+'\n';
+ });
+ if(!d.lista.length)$('tbody').innerHTML='<tr><td colspan="6" class="vacio">No hay gastos en este periodo.</td></tr>';
 }
-$('nGastos').onclick = () => ver('gastos');
-$('nAjustes').onclick = () => ver('ajustes');
 
-function abrir(g) {
-  $('gTitulo').textContent = g ? 'Editar gasto' : 'Registrar gasto';
-  $('gId').value = g?.id || '';
-  $('fecha').value = g ? g.fecha || '' : new Date().toLocaleDateString('en-CA');
-  $('org').value = g?.organizacion || $('rOrg').value;
-  $('monto').value = g?.monto ?? ''; $('pagado').value = g?.pagado_a || ''; $('prop').value = g?.proposito || '';
-  $('sinBoleta').checked = !!g?.sin_boleta;
-  $('gDel').hidden = !g; $('modal').showModal();
+function abrir(g){
+ $('err').textContent='';
+ $('gTitulo').textContent=g?'Editar gasto':'Registrar gasto';
+ $('gId').value=g?g.id:'';
+ $('fecha').value=g?(g.fecha||''):hoy();
+ $('org').value=g?g.organizacion:$('rOrg').value;
+ $('monto').value=g?g.monto:'';$('pagado').value=g?(g.pagado_a||''):'';$('prop').value=g?g.proposito:'';
+ $('sinBoleta').checked=g?!!g.sin_boleta:false;
+ $('gDel').hidden=!g;
+ $('modal').hidden=false;
 }
-$('bNuevo').onclick = () => abrir(null);
-$('gCan').onclick = () => $('modal').close();
-
-$('fGasto').onsubmit = APP.unaVez(async () => {
-  const id = $('gId').value, f = $('fecha').value, old = gastos.find(g => g.id === id);
-  if (!f && !old) return avisar('Indica la fecha del gasto');
-  const row = { organizacion: $('org').value, monto: +$('monto').value, proposito: $('prop').value.trim(), pagado_a: $('pagado').value.trim(),
-    sin_boleta: $('sinBoleta').checked, fecha: f || null, anio: f ? +f.slice(0, 4) : old.anio, periodo: f ? perDe(f) : old.periodo };
-  const { error } = id ? await sb.from('finanzas_gastos').update(row).eq('id', id) : await sb.from('finanzas_gastos').insert(row);
-  if (error) return avisar(errTxt(error));
-  $('modal').close(); avisar('Gasto guardado');
-  await cargar();
-  $('rAnio').value = row.anio; $('rOrg').value = row.organizacion;
-  if (!($('rTri').value === '1Y2' && ['1', '2'].includes(row.periodo))) $('rTri').value = row.periodo;
-  render();
-});
-
-$('gDel').onclick = async () => {
-  const g = gastos.find(x => x.id === $('gId').value);
-  if (!g || !confirm(`¿Eliminar "${g.proposito}" (${money(g.monto)})?`)) return;
-  const { error } = await sb.from('finanzas_gastos').delete().eq('id', g.id);
-  if (error) return avisar(errTxt(error));
-  $('modal').close(); avisar('Gasto eliminado'); cargar();
-};
-
-function llenarPre() {
-  const x = pres.find(r => r.anio === +$('pAnio').value && r.organizacion === $('pOrg').value && r.periodo === $('pTri').value);
-  $('pMonto').value = x ? x.monto : '';
+var enviando=false;
+async function guardar(e){
+ e.preventDefault();if(enviando)return;$('err').textContent='';
+ var id=$('gId').value,f=$('fecha').value,viejo=gastos.filter(function(g){return g.id===id})[0];
+ if(!f&&!viejo){$('err').textContent='Indica la fecha del gasto.';return}
+ var fila={organizacion:$('org').value,monto:+$('monto').value,proposito:$('prop').value.trim(),pagado_a:$('pagado').value.trim(),
+  sin_boleta:$('sinBoleta').checked,fecha:f||null,anio:f?+f.slice(0,4):viejo.anio,periodo:f?perDe(f):viejo.periodo};
+ enviando=true;$('btnG').disabled=true;
+ var r=id?await sb.from('finanzas_gastos').update(fila).eq('id',id):await sb.from('finanzas_gastos').insert(fila);
+ enviando=false;$('btnG').disabled=false;
+ if(r.error){$('err').textContent=errTxt(r.error);return}
+ cerrar();avisar('Gasto guardado');
+ $('rAnio').value=fila.anio;$('rOrg').value=fila.organizacion;
+ $('rTri').value=$('rTri').value==='1Y2'&&(fila.periodo==='1'||fila.periodo==='2')?'1Y2':fila.periodo;
+ cargar();
 }
-['pAnio', 'pOrg', 'pTri'].forEach(id => $(id).onchange = llenarPre);
+async function eliminar(){
+ var g=gastos.filter(function(x){return x.id===$('gId').value})[0];
+ if(!g||!confirm('¿Eliminar "'+g.proposito+'" ('+s(g.monto)+')? No se puede deshacer.'))return;
+ var e=(await sb.from('finanzas_gastos').delete().eq('id',g.id)).error;
+ if(e){$('err').textContent=errTxt(e);return}
+ cerrar();avisar('Gasto eliminado');cargar();
+}
 
-$('fPre').onsubmit = APP.unaVez(async () => {
-  const { error } = await sb.from('finanzas_presupuestos').upsert(
-    { anio: +$('pAnio').value, organizacion: $('pOrg').value, periodo: $('pTri').value, monto: +$('pMonto').value }, { onConflict: 'anio,organizacion,periodo' });
-  if (error) return avisar(errTxt(error));
-  avisar('Presupuesto guardado'); cargar();
-});
-
-$('fNuevo').onsubmit = APP.unaVez(async () => {
-  const a = +$('anio').value;
-  if (anios.includes(a) && (gastos.some(g => g.anio === a) || pres.some(p => p.anio === a))) return avisar('Ya existe el año ' + a);
-  if (!confirm('¿Crear el año ' + a + '?')) return;
-  const filas = ORGS.flatMap(([o]) => ['1', '2', '3', '4'].map(p => ({ anio: a, organizacion: o, periodo: p, monto: 0 })));
-  const { error } = await sb.from('finanzas_presupuestos').insert(filas);
-  if (error) return avisar(errTxt(error));
-  avisar('Año ' + a + ' creado');
-  await cargar(); $('rAnio').value = a; render();
-});
-
-$('bWsp').onclick = () => {
-  const d = datos(), per = PERS.find(x => x[0] === d.p)[1];
-  const txt = `*Reporte financiero - Estaca Umacollo*\n${d.o} | ${per} ${d.a}\nPresupuesto: ${money(d.pre)}\nGastado: ${money(d.eje)} (${d.por}%)\nSaldo: ${money(d.sal)}\n\n` +
-    d.lista.map(g => `• ${g.fecha ? ddmm(g.fecha) : 'Sin fecha'} | ${money(g.monto)} - ${g.proposito}${g.sin_boleta ? ' (falta boleta)' : ''}`).join('\n');
-  navigator.clipboard.writeText(txt).then(() => avisar('Reporte copiado'), () => avisar('El navegador no permitió copiar'));
-};
+function llenarPre(){
+ var x=pres.filter(function(r){return r.anio===+$('pAnio').value&&r.organizacion===$('pOrg').value&&r.periodo===$('pTri').value})[0];
+ $('pMonto').value=x?x.monto:'';
+}
+['pAnio','pOrg','pTri'].forEach(function(id){$(id).onchange=llenarPre});
+$('nAjustes').addEventListener('click',function(){$('pOrg').value=$('rOrg').value;$('pAnio').value=$('rAnio').value;$('pTri').value=$('rTri').value;llenarPre()});
+async function guardarPre(e){
+ e.preventDefault();$('btnP').disabled=true;
+ var r=await sb.from('finanzas_presupuestos').upsert({anio:+$('pAnio').value,organizacion:$('pOrg').value,periodo:$('pTri').value,monto:+$('pMonto').value},{onConflict:'anio,organizacion,periodo'});
+ $('btnP').disabled=false;
+ if(r.error)return avisar(errTxt(r.error));
+ avisar('Presupuesto actualizado');cargar();
+}
+async function crearAnio(e){
+ e.preventDefault();var a=+$('anio').value;
+ if(pres.some(function(x){return x.anio===a})||gastos.some(function(x){return x.anio===a}))return avisar('Ya existe el año '+a);
+ if(!confirm('¿Crear el año '+a+'?'))return;
+ var filas=[];ORGS.forEach(function(o){['1','2','3','4'].forEach(function(t){filas.push({anio:a,organizacion:o[0],periodo:t,monto:0})})});
+ $('btnA').disabled=true;
+ var r=await sb.from('finanzas_presupuestos').insert(filas);
+ $('btnA').disabled=false;
+ if(r.error)return avisar(errTxt(r.error));
+ avisar('Año '+a+' creado');await cargar();$('rAnio').value=a;$('pAnio').value=a;render();
+}
+function copiar(){
+ if(!textoWsp)return avisar('Espera a que carguen los gastos');
+ navigator.clipboard.writeText(textoWsp).then(function(){avisar('Reporte copiado')},function(){avisar('El navegador no permitió copiar')});
+}
 </script>
 </body>
 </html>

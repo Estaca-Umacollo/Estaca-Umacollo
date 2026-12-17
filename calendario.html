@@ -17,17 +17,22 @@ button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ac)}
 .pri{background:var(--ac);color:#0b0f14;border-color:var(--ac)}.dan{color:var(--rd)}
 .solo{font-size:11px;color:var(--mu);border:1px solid var(--bd);border-radius:99px;padding:3px 10px}
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.filters>*{flex:1 1 160px}
-#cal{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:12px;
+.calcard{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:12px;overflow:hidden}
+/* FullCalendar calcula mal sus medidas bajo el zoom automático de la página: aquí se anula ese zoom
+   y los tamaños se multiplican por --z para que se vea del mismo tamaño que el resto. */
+#cal{zoom:calc(1 / var(--z, 1));font-size:calc(14px * var(--z, 1));
   --fc-page-bg-color:transparent;--fc-neutral-bg-color:var(--s2);--fc-neutral-text-color:var(--mu);--fc-border-color:var(--bd);
   --fc-button-bg-color:var(--s2);--fc-button-border-color:var(--bd);--fc-button-text-color:var(--tx);
   --fc-button-hover-bg-color:#0f2248;--fc-button-hover-border-color:var(--ac);
   --fc-button-active-bg-color:#0f2248;--fc-button-active-border-color:var(--ac);
   --fc-today-bg-color:#4f8ef71a;--fc-list-event-hover-bg-color:var(--s2);--fc-more-link-bg-color:var(--s2)}
-#cal .fc-toolbar-title{font-size:16px}#cal .fc-toolbar-title::first-letter{text-transform:uppercase}
-#cal .fc-button{font-size:12px;padding:5px 9px;text-transform:capitalize}
+#cal .fc-toolbar-title{font-size:calc(16px * var(--z, 1))}#cal .fc-toolbar-title::first-letter{text-transform:uppercase}
+#cal .fc-button{font-size:calc(12px * var(--z, 1));padding:calc(5px * var(--z, 1)) calc(9px * var(--z, 1));text-transform:capitalize}
 #cal .fc-button-primary:not(:disabled):active,#cal .fc-button-primary:not(:disabled).fc-button-active{background:#0f2248;border-color:var(--ac);color:var(--ac)}
-#cal .fc-event{cursor:pointer;border:0;padding:1px 3px}
-#cal .fc-event-title{white-space:normal;font-size:11px}
+#cal .fc-event{cursor:pointer;border:0;padding:calc(1px * var(--z, 1)) calc(3px * var(--z, 1))}
+#cal .fc-daygrid-day-number{padding:calc(4px * var(--z, 1))}
+#cal .fc-toolbar{gap:calc(8px * var(--z, 1))}
+#cal .fc-event-title{white-space:normal;font-size:calc(11px * var(--z, 1))}
 #cal a{color:inherit;text-decoration:none}
 .leyenda{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px;font-size:11px;color:var(--mu)}
 .leyenda i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
@@ -48,7 +53,7 @@ button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ac)}
   </header>
   <main>
     <div class="filters"><select id="fBarrio"><option value="">Todos los barrios</option></select></div>
-    <div id="cal"></div>
+    <div class="calcard"><div id="cal"></div></div>
     <div class="leyenda" id="leyenda"></div>
   </main>
 </div>
@@ -100,6 +105,7 @@ async function entrar() {
     eventClick: i => abrir(data.find(x => x.id === i.event.id))
   });
   cal.render();
+  let t; new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => cal.updateSize(), 120); }).observe($('cal').parentElement);
   await cargar();
   sb.channel('actividades_centro').on('postgres_changes', { event: '*', schema: 'public', table: TABLA }, cargar).subscribe();
 }
