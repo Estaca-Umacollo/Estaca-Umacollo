@@ -59,20 +59,21 @@ const APP = (() => {
         if (!lim.includes(active)) return location.replace(archivo(lim.includes(p.inicio) ? p.inicio : lim[0]));
       }
       a.querySelector('nav').style.visibility = '';
-      notificar(!!lim);
+      notificar(lim);
     });
   }
 
   // ── Perfil del usuario: rol, página de inicio y presidente asignado (se consulta una vez) ──
   // Roles con acceso limitado: solo ven estas pestañas (y solo lectura donde la base de datos lo exige).
-  const LIMITE = { comunicaciones: ['misioneros', 'calendario'] };
+  const LIMITE = { comunicaciones: ['misioneros', 'calendario'], barrio: ['finanzas'] };
   const archivo = k => PAGES.find(x => x[0] === k)?.[1];
   let _perfil;
   async function perfil() {
     if (_perfil === undefined) {
       try {
-        let r = await sb.from('perfiles').select('rol,inicio,pdte').maybeSingle();
-        if (r.error) r = await sb.from('perfiles').select('rol').maybeSingle();   // por si aún no se ejecutó el SQL nuevo
+        let r = await sb.from('perfiles').select('rol,inicio,pdte,unidad').maybeSingle();
+        if (r.error) r = await sb.from('perfiles').select('rol,inicio,pdte').maybeSingle();   // por si aún no se ejecutó el SQL nuevo
+        if (r.error) r = await sb.from('perfiles').select('rol').maybeSingle();
         _perfil = r.data || null;
       } catch (e) { _perfil = null; }
     }
@@ -89,7 +90,7 @@ const APP = (() => {
 
   // Avisos: entrevistas pasadas sin marcar como realizadas, y pendientes de hoy.
   async function notificar(limitado) {
-    avisarMisioneros();
+    if (!limitado || limitado.includes('misioneros')) avisarMisioneros();
     if (limitado) return;
     try {
       const h = hoy();
