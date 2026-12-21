@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estaca Umacollo</title>
-<link rel="stylesheet" href="app.css?v=8">
+<link rel="stylesheet" href="app.css?v=9">
+<script src="boot.js?v=9"></script>
 <style>
 :root{--bg:#0b0f14;--s1:#111720;--s2:#181f2b;--bd:#252e3d;--tx:#e2eaf5;--mu:#6b7a94;--ac:#4f8ef7;--gr:#34c06a;--wa:#e8a020;--rd:#e8504a}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -53,9 +54,11 @@ button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ac)}
 .modal label{display:grid;gap:3px;font-size:10px;color:var(--mu);text-transform:uppercase}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acts{display:flex;gap:8px;justify-content:flex-end}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--s1);border:1px solid var(--bd);padding:8px 16px;border-radius:99px;z-index:20}
+html.has-side #login{display:none}   /* con sesión guardada no se muestra el login ni un instante */
 </style>
 </head>
 <body>
+<aside id="side"></aside><script>Shell.render('entrevistas')</script>
 
 <form id="login" class="box">
   <b>Estaca Umacollo</b>
@@ -115,7 +118,7 @@ button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ac)}
 <div id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 <script>
 const ESTADOS = ['Pendiente','Confirmo','Entrevistado','No asistira'];
 const CLS = { 'Entrevistado': 'st-ok', 'Pendiente': 'st-pen', 'Confirmo': 'st-con', 'No asistira': 'st-no' };
@@ -139,6 +142,7 @@ const DOMINIO_USUARIOS = 'umacollo.app';
 const correo = v => { v = v.trim(); return v.includes('@') ? v : v.toLowerCase() + '@' + DOMINIO_USUARIOS; };
 $('login').onsubmit = async ev => {
   ev.preventDefault();
+  APP.olvidar();   // borra lo recordado de un usuario anterior
   const { error } = await sb.auth.signInWithPassword({ email: correo($('lEmail').value), password: $('lPass').value });
   if (error) toast('Correo o contraseña incorrectos'); else entrar();
 };
@@ -334,7 +338,10 @@ async function llamar(e) {
 
 window.addEventListener('hashchange', () => location.reload());
 // ── Inicio ──
-sb.auth.getSession().then(({ data: { session } }) => { if (session) entrar(); });
+sb.auth.getSession().then(({ data: { session } }) => {
+  if (session) entrar();
+  else document.documentElement.classList.remove('has-side');   // sin sesión: se muestra el login
+});
 </script>
 </body>
 </html>

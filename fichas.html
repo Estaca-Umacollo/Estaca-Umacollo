@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fichas misioneras — Estaca Umacollo</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=7">
+<link rel="stylesheet" href="app.css?v=9">
+<script src="boot.js?v=9"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--tx);font:14px system-ui,sans-serif;min-height:100vh}
@@ -52,6 +53,7 @@ button.b{width:100%;margin-top:14px;padding:11px;border:0;border-radius:10px;fon
 </style>
 </head>
 <body>
+<aside id="side"></aside><script>Shell.render('fichas')</script>
 <main>
   <h1>🪪 Generador de fichas misioneras</h1>
   <div class="layout">
@@ -117,7 +119,7 @@ button.b{width:100%;margin-top:14px;padding:11px;border:0;border-radius:10px;fon
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=9"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
 // Solo entra quien tenga sesión iniciada (la sesión se comparte con la página de Entrevistas)
