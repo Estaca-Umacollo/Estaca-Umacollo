@@ -50,9 +50,23 @@ button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ac)}
 .chk{width:20px;height:20px;padding:0;flex:none}.chk.on{background:var(--gr);border-color:var(--gr)}
 .box{max-width:320px;margin:15vh auto;display:grid;gap:10px;padding:16px}
 .modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px;z-index:9}
-.modal form{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:16px;width:100%;max-width:480px;max-height:92vh;overflow:auto;display:grid;gap:8px}
+.modal form,.modal .panel{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:16px;width:100%;max-width:480px;max-height:92vh;overflow:auto;display:grid;gap:8px}
+.modal .panel{max-width:580px;gap:10px}
 .modal label{display:grid;gap:3px;font-size:10px;color:var(--mu);text-transform:uppercase}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acts{display:flex;gap:8px;justify-content:flex-end}
+.res-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.res-nav{display:flex;align-items:center;gap:6px}
+.res-nav button{padding:8px 11px}
+.res-nav .r-lbl{flex:1;text-align:center;font-size:12px;font-weight:600;background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:8px 10px}
+.res-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.res-stat{background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:8px 10px}
+.res-stat b{display:block;font-size:20px;font-family:monospace}
+.res-stat span{font-size:10px;color:var(--mu);text-transform:uppercase}
+.res-chips{display:flex;flex-wrap:wrap;gap:6px}
+.res-chips .tag{font-size:11px;padding:3px 9px}
+.res-chk{display:flex!important;flex-direction:row;align-items:center;gap:8px;font-size:12px!important;text-transform:none!important;color:var(--tx)!important;cursor:pointer}
+.res-chk input{width:auto}
+#rTexto{width:100%;min-height:190px;resize:vertical;font:12px/1.45 ui-monospace,monospace;white-space:pre-wrap}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--s1);border:1px solid var(--bd);padding:8px 16px;border-radius:99px;z-index:20}
 html.has-side #login{display:none}   /* con sesión guardada no se muestra el login ni un instante */
 </style>
@@ -70,7 +84,10 @@ html.has-side #login{display:none}   /* con sesión guardada no se muestra el lo
 <div id="app" hidden>
   <header>
     <div style="display:flex;align-items:center"><img src="logo-u.png" alt="" class="hdr-logo" style="height:24px;width:auto"><b>Rol de entrevistas</b></div>
-    <div class="acts"><button class="pri" id="bNueva">＋ Nueva</button></div>
+    <div class="acts">
+      <button id="bResumen">Resumen</button>
+      <button class="pri" id="bNueva">＋ Nueva</button>
+    </div>
   </header>
   <main>
     <div class="stats">
@@ -102,7 +119,8 @@ html.has-side #login{display:none}   /* con sesión guardada no se muestra el lo
       <label>Barrio<select id="mBarrio" required></select></label>
       <label>Entrevistador<select id="mPdte" required></select></label>
     </div>
-    <label>Motivo<input id="mMotivo" required></label>
+    <label>Motivo<select id="mMotivoTipo" required></select></label>
+    <label id="mMotivoDetWrap" hidden><span id="mMotivoDetLbl">Especificar</span><input id="mMotivoDet" placeholder=""></label>
     <div class="row">
       <label>Estado<select id="mEstado"></select></label>
       <label>Teléfono<input id="mTel" type="tel" placeholder="987654321"></label>
@@ -115,6 +133,59 @@ html.has-side #login{display:none}   /* con sesión guardada no se muestra el lo
     </div>
   </form>
 </div>
+
+<div id="modalResumen" class="modal" hidden>
+  <div class="panel">
+    <div class="res-head">
+      <b>Resumen de entrevistas</b>
+      <button type="button" id="rCerrar" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="row">
+      <label>Periodo
+        <select id="rPeriodo">
+          <option value="sem">Semanal</option>
+          <option value="mes">Mensual</option>
+          <option value="per">Rango personalizado</option>
+        </select>
+      </label>
+      <label>Estado
+        <select id="rFiltroEst">
+          <option value="ok">Solo realizadas</option>
+          <option value="all">Todas (incl. pendientes)</option>
+        </select>
+      </label>
+    </div>
+    <div id="rSemWrap" class="res-nav">
+      <button type="button" id="rSemPrev" title="Semana anterior">‹</button>
+      <div class="r-lbl" id="rSemLbl"></div>
+      <input type="date" id="rSemFecha" style="width:42px;padding:8px 6px" title="Elegir fecha de la semana">
+      <button type="button" id="rSemNext" title="Semana siguiente">›</button>
+    </div>
+    <div id="rMesWrap" class="res-nav" hidden>
+      <button type="button" id="rMesPrev" title="Mes anterior">‹</button>
+      <input type="month" id="rMes" style="flex:1">
+      <button type="button" id="rMesNext" title="Mes siguiente">›</button>
+    </div>
+    <div id="rPerWrap" class="row" hidden>
+      <label>Desde<input type="date" id="rDesde"></label>
+      <label>Hasta<input type="date" id="rHasta"></label>
+    </div>
+    <label>Barrio<select id="rBarrio"></select></label>
+    <div class="res-stats">
+      <div class="res-stat"><b id="rCntTot">0</b><span>Entrevistas</span></div>
+      <div class="res-stat"><b id="rCntLlam" style="color:var(--gr)">0</b><span>Llamamientos</span></div>
+      <div class="res-stat"><b id="rCntRel" style="color:var(--wa)">0</b><span>Relevos</span></div>
+    </div>
+    <div class="res-chips" id="rChips"></div>
+    <label class="res-chk"><input type="checkbox" id="rIncGen" checked>Incluir conteo general por motivo en el texto</label>
+    <label>Formato para WhatsApp (sin emojis)<textarea id="rTexto" readonly></textarea></label>
+    <div class="acts">
+      <button type="button" id="rCerrarBtn">Cerrar</button>
+      <button type="button" class="pri" id="rCopiar">Copiar resumen</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
@@ -124,12 +195,33 @@ const ESTADOS = ['Pendiente','Confirmo','Entrevistado','No asistira'];
 const CLS = { 'Entrevistado': 'st-ok', 'Pendiente': 'st-pen', 'Confirmo': 'st-con', 'No asistira': 'st-no' };
 const PDTES   = ['Pdte Mutze','Pdte Ramos','Pdte Rocha'];
 const BARRIOS = ['Union','Arces','Primavera','Pachacutec','Libertad','Alto Libertad','Carmen Alto','Umacollo','Otro'];
+const MOTIVOS = ['Renovación','Endorsment','Obrero del templo','Personal','Llamamiento','Relevo','Otro'];
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hoy = () => new Date().toLocaleDateString('en-CA');           // yyyy-mm-dd local
 const ddmm = s => s.split('-').reverse().join('/');
 const opts = (arr, first) => (first ? `<option value="">${first}</option>` : '') + arr.map(x => `<option>${x}</option>`).join('');
+const normTxt = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+function parseMotivo(raw) {
+  const t = String(raw || '').trim();
+  if (!t) return { tipo: '', detalle: '' };
+  const idx = t.indexOf(':');
+  if (idx !== -1) {
+    const pref = normTxt(t.slice(0, idx));
+    const det = t.slice(idx + 1).trim();
+    const match = MOTIVOS.find(m => normTxt(m) === pref);
+    if (match) return { tipo: match, detalle: det };
+    if (pref === 'sostenimiento') return { tipo: 'Llamamiento', detalle: det };
+  }
+  const nt = normTxt(t);
+  const exact = MOTIVOS.find(m => normTxt(m) === nt);
+  if (exact) return { tipo: exact, detalle: '' };
+  if (/^llamamiento\b/.test(nt)) return { tipo: 'Llamamiento', detalle: t.replace(/^llamamiento\s*[-:–]?\s*/i, '').trim() };
+  if (/^relevo\b/.test(nt)) return { tipo: 'Relevo', detalle: t.replace(/^relevo\s*[-:–]?\s*/i, '').trim() };
+  return { tipo: 'Otro', detalle: t };
+}
 
 const sb = APP.sb;   // conexión compartida (configurada en app.js)
 let data = [], toastT, telAbierto = null, nota = null;
@@ -167,6 +259,7 @@ async function cargar() {
   if (error) return toast('Error al cargar: ' + error.message);
   data = rows.map(e => ({ ...e, hora: (e.hora || '').slice(0, 5) }));
   render();
+  if (!$('modalResumen').hidden) renderResumen();
 }
 
 // ── Fechas legibles ──
@@ -263,14 +356,37 @@ $('lista').oninput = ev => { if (ev.target.id === 'nTxt') nota.txt = ev.target.v
 
 // ── Modal (nueva / editar) ──
 $('mBarrio').innerHTML = opts(BARRIOS, 'Seleccionar'); $('mPdte').innerHTML = opts(PDTES, 'Seleccionar');
+$('mMotivoTipo').innerHTML = opts(MOTIVOS, 'Seleccionar');
 $('mEstado').innerHTML = opts(ESTADOS); $('fPdte').innerHTML += opts(PDTES);
 $('fEstado').innerHTML += ESTADOS.map(x => `<option>${x}</option>`).join('');
+$('rBarrio').innerHTML = opts(BARRIOS, 'Todos los barrios');
+
+function syncMotivoUI() {
+  const tipo = $('mMotivoTipo').value;
+  const wrap = $('mMotivoDetWrap'), inp = $('mMotivoDet'), lbl = $('mMotivoDetLbl');
+  const pide = tipo === 'Llamamiento' || tipo === 'Relevo' || tipo === 'Otro';
+  wrap.hidden = !pide;
+  inp.required = tipo === 'Llamamiento' || tipo === 'Relevo';
+  if (tipo === 'Llamamiento') {
+    lbl.textContent = '¿Cuál llamamiento?';
+    inp.placeholder = 'Ej. Secretario de Estaca';
+  } else if (tipo === 'Relevo') {
+    lbl.textContent = '¿Cuál relevo?';
+    inp.placeholder = 'Ej. Consejero de Obispado';
+  } else {
+    lbl.textContent = 'Especificar motivo (opcional)';
+    inp.placeholder = 'Detalle del motivo';
+  }
+}
+$('mMotivoTipo').onchange = () => { syncMotivoUI(); if (!$('mMotivoDetWrap').hidden) $('mMotivoDet').focus(); };
 
 function abrir(e) {
   $('mTitulo').textContent = e ? '✏️ Editar entrevista' : '➕ Nueva entrevista';
   $('mId').value = e?.id || ''; $('mNombre').value = e?.nombre || ''; $('mFecha').value = e?.fecha || hoy();
   $('mHora').value = e?.hora || ''; $('mBarrio').value = e?.barrio || ''; $('mPdte').value = e?.entrevistador || '';
-  $('mMotivo').value = e?.motivo || ''; $('mEstado').value = e?.estado || 'Pendiente';
+  const pm = parseMotivo(e?.motivo);
+  $('mMotivoTipo').value = pm.tipo; $('mMotivoDet').value = pm.detalle; syncMotivoUI();
+  $('mEstado').value = e?.estado || 'Pendiente';
   $('mTel').value = e?.telefono || ''; $('mCom').value = e?.comentarios || '';
   $('mDel').hidden = !e; $('modal').hidden = false;
 }
@@ -281,9 +397,16 @@ $('modal').onclick = ev => { if (ev.target === $('modal')) cerrar(); };
 
 $('form').onsubmit = APP.unaVez(async ev => {
   ev.preventDefault();
+  const tipo = $('mMotivoTipo').value;
+  const det = $('mMotivoDet').value.trim();
+  if ((tipo === 'Llamamiento' || tipo === 'Relevo') && !det) {
+    $('mMotivoDet').focus();
+    return toast('Especifica el ' + tipo.toLowerCase());
+  }
+  const motivo = (tipo === 'Llamamiento' || tipo === 'Relevo' || (tipo === 'Otro' && det)) ? `${tipo}: ${det}` : tipo;
   const fila = {
     nombre: $('mNombre').value.trim(), fecha: $('mFecha').value, hora: $('mHora').value || null,
-    barrio: $('mBarrio').value, entrevistador: $('mPdte').value, motivo: $('mMotivo').value.trim(),
+    barrio: $('mBarrio').value, entrevistador: $('mPdte').value, motivo,
     estado: $('mEstado').value, telefono: $('mTel').value.trim(), comentarios: $('mCom').value.trim()
   };
   const id = $('mId').value;
@@ -299,6 +422,137 @@ $('mDel').onclick = async () => {
   if (error) return toast('Error: ' + error.message);
   cerrar(); toast('🗑 Eliminada'); cargar();
 };
+
+// ── Subventana: Resumen (semanal / mensual / personalizado) ──
+function fmtISO(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function rangoSemana(fechaISO) {
+  const d = new Date((fechaISO || hoy()) + 'T12:00:00');
+  const difLun = d.getDay() === 0 ? -6 : 1 - d.getDay();
+  const ini = new Date(d); ini.setDate(d.getDate() + difLun);
+  const fin = new Date(ini); fin.setDate(ini.getDate() + 6);
+  return { desde: fmtISO(ini), hasta: fmtISO(fin) };
+}
+function rangoMes(ym) {
+  const [y, m] = ym.split('-').map(Number);
+  return { desde: fmtISO(new Date(y, m - 1, 1)), hasta: fmtISO(new Date(y, m, 0)) };
+}
+function moverSemana(dias) {
+  const d = new Date(($('rSemFecha').value || hoy()) + 'T12:00:00');
+  d.setDate(d.getDate() + dias);
+  $('rSemFecha').value = fmtISO(d);
+  renderResumen();
+}
+function moverMes(delta) {
+  const [y, m] = ($('rMes').value || hoy().slice(0, 7)).split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  $('rMes').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  renderResumen();
+}
+function syncPeriodoUI() {
+  const p = $('rPeriodo').value;
+  $('rSemWrap').hidden = p !== 'sem';
+  $('rMesWrap').hidden = p !== 'mes';
+  $('rPerWrap').hidden = p !== 'per';
+  renderResumen();
+}
+function renderResumen() {
+  const p = $('rPeriodo').value;
+  let desde, hasta, tituloPeriodo;
+  if (p === 'sem') {
+    ({ desde, hasta } = rangoSemana($('rSemFecha').value || hoy()));
+    $('rSemLbl').textContent = `${ddmm(desde)} al ${ddmm(hasta)}`;
+    tituloPeriodo = `Semanal (${ddmm(desde)} al ${ddmm(hasta)})`;
+  } else if (p === 'mes') {
+    const ym = $('rMes').value || hoy().slice(0, 7);
+    ({ desde, hasta } = rangoMes(ym));
+    const [y, m] = ym.split('-').map(Number);
+    const nomMes = MESES[m - 1].charAt(0).toUpperCase() + MESES[m - 1].slice(1);
+    tituloPeriodo = `Mensual (${nomMes} ${y})`;
+  } else {
+    desde = $('rDesde').value || hoy();
+    hasta = $('rHasta').value || desde;
+    if (desde > hasta) [desde, hasta] = [hasta, desde];
+    tituloPeriodo = `${ddmm(desde)} al ${ddmm(hasta)}`;
+  }
+
+  const soloOk = $('rFiltroEst').value === 'ok';
+  const barrio = $('rBarrio').value;
+  const k = e => e.fecha + (e.hora || '99:99');
+  const items = data.filter(e =>
+    e.fecha >= desde && e.fecha <= hasta &&
+    (!soloOk || e.estado === 'Entrevistado') &&
+    (!barrio || e.barrio === barrio)
+  ).sort((a, b) => k(a).localeCompare(k(b)));
+
+  const conteo = {};
+  MOTIVOS.forEach(m => conteo[m] = 0);
+  const llamamientos = [], relevos = [];
+  items.forEach(e => {
+    const pm = parseMotivo(e.motivo);
+    const tipo = pm.tipo || 'Otro';
+    conteo[tipo] = (conteo[tipo] || 0) + 1;
+    if (tipo === 'Llamamiento') llamamientos.push({ e, det: pm.detalle || 'Sin especificar' });
+    if (tipo === 'Relevo') relevos.push({ e, det: pm.detalle || 'Sin especificar' });
+  });
+
+  $('rCntTot').textContent = items.length;
+  $('rCntLlam').textContent = llamamientos.length;
+  $('rCntRel').textContent = relevos.length;
+  $('rChips').innerHTML = MOTIVOS.filter(m => conteo[m] > 0)
+    .map(m => `<span class="tag">${esc(m)}: ${conteo[m]}</span>`).join('') || '<span class="tag">Sin entrevistas en este periodo</span>';
+
+  const fmtLinea = ({ e, det }) => {
+    const est = !soloOk && e.estado !== 'Entrevistado' ? ` [${e.estado}]` : '';
+    return `- ${e.nombre} | ${det} | Barrio ${e.barrio} (${ddmm(e.fecha)})${est}`;
+  };
+
+  const lineas = [
+    '*RESUMEN DE ENTREVISTAS - ESTACA UMACOLLO*',
+    `Periodo: ${tituloPeriodo}`,
+    `Estado: ${soloOk ? 'Solo realizadas' : 'Todas las registradas'}`
+  ];
+  if (barrio) lineas.push(`Barrio: ${barrio}`);
+  lineas.push('', `*SOSTENIMIENTOS (LLAMAMIENTOS) (${llamamientos.length})*`);
+  lineas.push(...(llamamientos.length ? llamamientos.map(fmtLinea) : ['- Ninguno registrado']));
+  lineas.push('', `*RELEVOS (${relevos.length})*`);
+  lineas.push(...(relevos.length ? relevos.map(fmtLinea) : ['- Ninguno registrado']));
+
+  if ($('rIncGen').checked) {
+    lineas.push('', `*RESUMEN GENERAL (${items.length} entrevistas)*`);
+    const detMot = MOTIVOS.filter(m => conteo[m] > 0).map(m => `- ${m}: ${conteo[m]}`);
+    lineas.push(...(detMot.length ? detMot : ['- Sin entrevistas en este periodo']));
+  }
+  $('rTexto').value = lineas.join('\n');
+}
+
+function abrirResumen() {
+  const h = hoy();
+  if (!$('rSemFecha').value) $('rSemFecha').value = h;
+  if (!$('rMes').value) $('rMes').value = h.slice(0, 7);
+  if (!$('rDesde').value) { const s = rangoSemana(h); $('rDesde').value = s.desde; $('rHasta').value = s.hasta; }
+  syncPeriodoUI();
+  $('modalResumen').hidden = false;
+}
+const cerrarResumen = () => $('modalResumen').hidden = true;
+$('bResumen').onclick = abrirResumen;
+$('rCerrar').onclick = $('rCerrarBtn').onclick = cerrarResumen;
+$('modalResumen').onclick = ev => { if (ev.target === $('modalResumen')) cerrarResumen(); };
+$('rPeriodo').onchange = syncPeriodoUI;
+['rSemFecha','rMes','rDesde','rHasta','rFiltroEst','rBarrio','rIncGen'].forEach(id => $(id).onchange = renderResumen);
+$('rSemPrev').onclick = () => moverSemana(-7);
+$('rSemNext').onclick = () => moverSemana(7);
+$('rMesPrev').onclick = () => moverMes(-1);
+$('rMesNext').onclick = () => moverMes(1);
+$('rCopiar').onclick = async () => {
+  toast(await copiar($('rTexto').value) ? 'Resumen copiado' : 'No se pudo copiar');
+};
+window.addEventListener('keydown', ev => {
+  if (ev.key !== 'Escape') return;
+  if (!$('modalResumen').hidden) cerrarResumen();
+  else if (!$('modal').hidden) cerrar();
+});
 
 // ── Mensaje de confirmación (se copia al portapapeles) ──
 async function copiar(txt) {
